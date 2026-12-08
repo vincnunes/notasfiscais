@@ -8,7 +8,7 @@ from bs4.element import Tag
 
 from core.certificado import GerenciadorCertificadoA1
 from core.cliente_http import ClienteHttp
-from core.constants import FIELD_VALUES
+from core.constants import FIELD_VALUES, FIELDS_TOMADOR, FIELDS_EMITENTE, buscar_codigo_ibge_por_nome, get_tributation_codes
 
 logger = logging.getLogger(__name__)
 
@@ -1058,6 +1058,57 @@ class ClienteNfseNacional:
         return soup
 
 
+    """
+        Método separar dados do endereço em componentes como rua, número, bairro, cidade, estado e CEP.
+        Ex. 1: "AVENIDA MINISTRO JOSE AMERICO , 326 , Bairro PARQUE IRACEMA , CEP 60824245 , Fortaleza/CE"
+        Ex. 2: "SENADOR HELVIDIO NUNES , 263 /TERREO01 , Bairro BOA SORTE , CEP 64607085 , Picos/PI"
+        Utilizar split para separar os componentes do endereço (' , ') para os dados individuais e, se existir, complemento do endereço verificar depois do número (parte[1])
+        se exites o caractere '/'.
+        Bairro é identificado após a palavra "Bairro" no endereço.
+        CEP é identificado após a palavra "CEP" no endereço.
+        Cidade e estado são identificados após a última vírgula no endereço, no formato "Cidade/Estado".
+        Retorna um dicionário com os componentes do endereço: logradouro, número, complemento, bairro, cidade, estado e CEP.
+        resultado:
+        {
+            ["logradouro": "AVENIDA MINISTRO JOSE AMERICO", "número": "326", "complemento": "", "bairro": "PARQUE IRACEMA", "cidade": "Fortaleza", "estado": "CE", "CEP": "60824245"],
+            ["logradouro": "SENADOR HELVIDIO NUNES", "número": "263", "complemento": "TERREO01", "bairro": "BOA SORTE", "cidade": "Picos", "estado": "PI", "CEP": "64607085"],
+        }
+    """
+    @staticmethod
+    def separar_endereco(endereco: str, tipo: str) -> dict[str, str]:
+        partes = endereco.split(",")
+        logradouro = partes[0].strip()
+        numero_complemento = partes[1].strip()
+        if "/" in numero_complemento:
+            numero, complemento = numero_complemento.split("/", 1)
+        else:
+            numero = numero_complemento
+            complemento = ""
+        bairro = ""
+        cep = ""
+        cidade = ""
+        codigo_cidade = ""
+        estado = ""
+        for parte in partes[2:]:
+            if parte.strip().startswith("Bairro"):
+                bairro = parte.replace("Bairro", "").strip()
+            elif parte.replace("\r\n", "").strip().startswith("CEP"):
+                cep = parte.strip().replace("CEP", "").strip()
+            elif "/" in parte:
+                cidade, estado = parte.replace("\r\n", "").strip().split("/", 1)
+                codigo_cidade = buscar_codigo_ibge_por_nome(cidade)
+        return {
+            "LOGRADOURO_" + tipo: logradouro,
+            "NUMERO_" + tipo: numero,
+            "COMPLEMENTO_" + tipo: complemento,
+            "BAIRRO_" + tipo: bairro,
+            "CIDADE_" + tipo: cidade,
+            "CODIGO_CIDADE_" + tipo: codigo_cidade,
+            "ESTADO_" + tipo: estado,
+            "CEP_" + tipo: cep,
+        }
+
+
     @staticmethod
     def add_hidden_tag(
         soup: BeautifulSoup, label_text: str, span_text: str, tag_after: Optional[Tag]
@@ -1221,13 +1272,36 @@ class ClienteNfseNacional:
                         self.add_hidden_tag(
                             soup, "INCENTIVADOR_CULTURAL", "2", dataemissao_label
                         )
-
                         self.add_hidden_tag(
                             soup, "ITEM_LISTA_SERVICO", "2", dataemissao_label
                         )
                         self.add_hidden_tag(
                             soup, "CODIGO_TRIBUTACAO_MUNICIPIO", "2", dataemissao_label
                         )
+
+                    identificacao_emitente = soup.find("h3", string="Emitente")
+                    for field, label_text in FIELDS_EMITENTE.items():
+                        identificacao_emitente.find_next("label", string=field).string = label_text
+                        if "Endereço" in field:
+                            endereco = identificacao_emitente.find_next("label", string="Endereço - EMITENTE").find_next("span", class_="form-control-static texto").get_text(strip=True)
+                            endereco_dict = self.separar_endereco(endereco, "EMITENTE")
+                            for key, value in endereco_dict.items():
+                                self.add_hidden_tag(
+                                    soup, key, value, identificacao_emitente
+                                )
+
+
+                    identificacao_tomador = soup.find("h3", string="Tomador")
+                    for field, label_text in FIELDS_TOMADOR.items():
+                        identificacao_tomador.find_next("label", string=field).string = label_text
+                        if "Endereço" in field:
+                            endereco = identificacao_tomador.find_next("label", string="Endereço - TOMADOR").find_next("span", class_="form-control-static texto").get_text(strip=True)
+                            endereco_dict = self.separar_endereco(endereco, "TOMADOR")
+                            for key, value in endereco_dict.items():
+                                self.add_hidden_tag(
+                                    soup, key, value, identificacao_tomador
+                                )
+
 
                     identificacao_tributomunicipal = soup.find("h3", string="Tributação Municipal")
                     if identificacao_tributomunicipal:
@@ -1247,7 +1321,8 @@ class ClienteNfseNacional:
                         self.add_tag_codigo_descricao(
                             soup, "CTN", codigotributonacional_label.get_text(strip=True), codigotributonacional_label
                         )
-
+                        ctn = codigotributonacional_label.find_next("label", string="Código NBS")
+                        
                         codigotributomunicipal_label = identificacao_srv.find_next("label", string="Código de Tributação Municipal")
                         self.add_tag_codigo_descricao(
                             soup, "CTM", codigotributomunicipal_label.get_text(strip=True), codigotributomunicipal_label
@@ -1257,6 +1332,18 @@ class ClienteNfseNacional:
                         self.add_tag_codigo_descricao(
                             soup, "NBS", item_nbs_label.get_text(strip=True), item_nbs_label
                         )
+                        nbs = identificacao_srv.find_next("label", string="Código NBS").find_next("span", style="display:none").get_text(strip=True)
+
+                        tributation_codes = get_tributation_codes(ctn, nbs)
+                        if tributation_codes:
+                            tributation_code = tributation_codes[0]
+                            self.add_hidden_tag(
+                                soup, "COD_TIBUTO_MUN_ISS", tributation_code.get("COD_TIBUTO_MUN_ISS", ""), item_nbs_label
+                            )
+                            
+                            self.add_hidden_tag(
+                                soup, "ITEM_LISTA_SERVICO", tributation_code.get("ITEM_LISTA_SERVICO", ""), item_nbs_label
+                            )
 
                     identificacao_ibscbs = soup.find("h3", string="IBS/CBS")
                     if identificacao_ibscbs:
