@@ -580,6 +580,10 @@ class ClienteNfseNacional:
         self.http.sessao.headers.update({"Referer": EndpointsNfse.NOTAS_EMITIDAS})
         resposta = self.http.enviar_requisicao("GET", EndpointsNfse.NOTAS_EMITIDAS, params=params)
         soup = BeautifulSoup(resposta.content, "html.parser")
+        manutencao = soup.find("h3", string=lambda s: s and "Esta funcionalidade encontra-se em manutenção" in s)
+        if manutencao:
+            return {"notas": [], "manutencao": "Esta funcionalidade encontra-se em manutenção"}
+        
         corpo_tabela = soup.find("tbody")
 
         if not corpo_tabela:

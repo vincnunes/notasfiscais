@@ -49,6 +49,8 @@ def main():
 
         if "erro" in resultado:
             print("Erro ao buscar notas:", resultado["erro"])
+        elif "manutencao" in resultado:
+            print("Aviso:", resultado["manutencao"])
         else:
             print(f"Foram encontradas {len(resultado['notas'])} notas emitidas.")
             for nota in resultado["notas"]:
