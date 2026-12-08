@@ -32,10 +32,10 @@ def get_fields():
     fields["Alíquota"].append("aliquota")
     fields["Valor Líquido da NFS-e"].append("valorliquidonfse")
     fields["Valor do ISS Retido"].append("valorissretido")
-    fields[""].append("itemlistaservico")
-    fields[""].append("codigotributacaomunicipio") # 
-    fields[""].append("discriminacao")
-    fields["Município de Incidência"].append("municipioprestacaoservico")
+    fields["Item da Lista de Serviço"].append("itemlistaservico") # Se CNAE for 6203100, item é 101; Se CNAE for 6311900, item é 103; Se CNAE for 6201500, item é 104; Se CNAE for 6203100, item é 105; Se CNAE for 6204000, item é 106; Se CNAE for 8599699, item é 802
+    fields["Código de Tributação do Município"].append("codigotributacaomunicipio") # Se CNAE for 6203100, codigo de tributação é 620310001; Se CNAE for 6311900, codigo de tributação é 631190003; Se CNAE for 6201500, codigo de tributação é 620150099; Se CNAE for 6203100, codigo de tributação é 620310004; Se CNAE for 6204000, codigo de tributação é 620400001; Se CNAE for 8599699, codigo de tributação é 859969901
+    fields["Descrição do serviço"].append("discriminacao")
+    fields["Município de Incidência"].append("municipioprestacaoservico") # 2304400
     fields[""].append("valorcredito")
     fields[""].append("cnpjprestador")
     fields[""].append("inscricaomunicipalprestador")
