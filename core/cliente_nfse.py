@@ -1297,6 +1297,8 @@ class ClienteNfseNacional:
                     identificacao_emitente = soup.find("h3", string="Prestador/Fornecedor")
                     for field, label_text in FIELDS_EMITENTE.items():
                         tag = identificacao_emitente.find_next("label", string=field)
+                        if tag:
+                            tag.string = label_text
                         if "Inscrição" in field:
                             tag.find_next("span", class_="form-control-static texto").string = "455319"
                         if "Regime" in field:
@@ -1304,10 +1306,6 @@ class ClienteNfseNacional:
                             self.add_tag_codigo_descricao(
                                 soup, "REGIME_ESPECIAL_TRIBUTACAO", tag.get_text(strip=True), tag
                             )
-                        #if "CNPJ" in field or "CPF" in field:
-                        #    tag.find_next("span", class_="form-control-static texto").string = self.remover_separadores_cpf_cnpj(tag.find_next("span", class_="form-control-static texto").get_text(strip=True))
-
-                        tag.string = label_text
                         
                         if "Endereço" in field:
                             endereco = identificacao_emitente.find_next("label", string="Endereço - EMITENTE").find_next("span", class_="form-control-static texto").get_text(strip=True)
@@ -1319,9 +1317,13 @@ class ClienteNfseNacional:
 
                     identificacao_tomador = soup.find("h3", string="Tomador/Adquirente")
                     for field, label_text in FIELDS_TOMADOR.items():
-                        identificacao_tomador.find_next("label", string=lambda s: s in field).string = label_text
-                        #if "CNPJ" in field or "CPF" in field:
-                        #    identificacao_tomador.find_next("span", class_="form-control-static texto").string = self.remover_separadores_cpf_cnpj(identificacao_tomador.find_next("span", class_="form-control-static texto").get_text(strip=True))
+                        tag = identificacao_tomador.find_next("label", string=lambda s: s in field)
+                        if tag:
+                            tag.string = label_text
+                            tag2 = identificacao_tomador.find_next("label", string=field + " - EMITENTE")
+                        elif tag2 is not None:
+                            tag2.string = label_text
+                            
                         if "Endereço" in field:
                             endereco = identificacao_tomador.find_next("label", string="Endereço - TOMADOR").find_next("span", class_="form-control-static texto").get_text(strip=True)
                             endereco_dict = self.separar_endereco(endereco, "TOMADOR")
