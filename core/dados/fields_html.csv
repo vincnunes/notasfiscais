@@ -1,0 +1,130 @@
+Title;Label;Table_Field
+Informações da NFS-e;Chave de acesso;chaveacesso
+Informações da NFS-e;Número da Nota;numero
+Informações da NFS-e;Código SITUACAO;codigosituacao
+Informações da NFS-e;Descrição SITUACAO;descricaosituacao
+Informações da NFS-e;Código EMITENTE;codigoemitente
+Informações da NFS-e;Descrição EMITENTE;descricaoemitente
+Informações da NFS-e;Código FINALIDADE;codigoindicadorfinalidadenfse
+Informações da NFS-e;Descrição FINALIDADE;descricaofinalidade
+Informações da NFS-e;Código AMBIENTE_GERADOR;codigoambientegerador
+Informações da NFS-e;Descrição AMBIENTE_GERADOR;descricaoambientegerador
+Informações da NFS-e;Versão da Aplicação;versaoaplicacao
+Informações da NFS-e;Data de geração;dataemissao
+Informações da NFS-e;Versão do Leiaute;versaoleiaute
+Informações da DPS;Código de Verificação;codigoverificacao
+Informações da DPS;COMPETENCIA;competencia
+Informações da DPS;Número da DPS;numerodps
+Informações da DPS;Série;serie
+Informações da DPS;Versão;versao
+Informações da DPS;NATUREZA_OPERACAO;naturezaoperacao
+Informações da DPS;OPTANTE_SIMPLES_NACIONAL;optantesimplesnacional
+Informações da DPS;INCENTIVADOR_CULTURAL;incentivadorcultural
+Informações da DPS;ITEM_LISTA_SERVICO;itemlistaservico
+Informações da DPS;CODIGO_TRIBUTACAO_MUNICIPIO;codigotributacaomunicipio
+Informações da DPS;VALOR_CREDITO;valorcredito
+Informações da DPS;CODIGO_CNAE;codigocnae
+Informações da DPS;IND_DEST;inddest
+Prestador/Fornecedor;Razão Social – EMITENTE;razaosocialprestador
+Prestador/Fornecedor;CNPJ – EMITENTE;cnpjprestador
+Prestador/Fornecedor;Inscrição Municipal – EMITENTE;inscricaomunicipalprestador
+Prestador/Fornecedor;Situação Perante o Simples Nacional – EMITENTE;situacaosimplesnacional
+Prestador/Fornecedor;Código REGIME_ESPECIAL_TRIBUTACAO;regimeespecialtributacao
+Prestador/Fornecedor;Descrição REGIME_ESPECIAL_TRIBUTACAO;descricaoregimeespecialtributacao
+Prestador/Fornecedor;LOGRADOURO_EMITENTE;enderecoprestador
+Prestador/Fornecedor;NUMERO_EMITENTE;numeroprestador
+Prestador/Fornecedor;COMPLEMENTO_EMITENTE;complementoprestador
+Prestador/Fornecedor;BAIRRO_EMITENTE;bairroprestador
+Prestador/Fornecedor;CIDADE_EMITENTE;municipioprestacaoservico
+Prestador/Fornecedor;CODIGO_CIDADE_EMITENTE;cidadeprestador
+Prestador/Fornecedor;ESTADO_EMITENTE;estadoprestador
+Prestador/Fornecedor;CEP_EMITENTE;cepprestador
+Prestador/Fornecedor;Telefone – EMITENTE;telefoneprestador
+Prestador/Fornecedor;Email – EMITENTE;emailprestador
+Tomador/Adquirente;CNPJ/CPF – TOMADOR;identificacaotomador
+Tomador/Adquirente;Inscrição Municipal – TOMADOR;inscricaomunicipaltomador
+Tomador/Adquirente;Razão Social – TOMADOR;razaosocialtomador
+Tomador/Adquirente;LOGRADOURO_TOMADOR;enderecotomador
+Tomador/Adquirente;NUMERO_TOMADOR;numerotomador
+Tomador/Adquirente;COMPLEMENTO_TOMADOR;complementotomador
+Tomador/Adquirente;BAIRRO_TOMADOR;bairrotomador
+Tomador/Adquirente;CODIGO_CIDADE_TOMADOR;cidadetomador
+Tomador/Adquirente;ESTADO_TOMADOR;estadotomador
+Tomador/Adquirente;CEP_TOMADOR;ceptomador
+Tomador/Adquirente;Telefone – TOMADOR;telefonetomador
+Tomador/Adquirente;Email – TOMADOR;emailtomador
+Serviço Prestado;País;pais
+Serviço Prestado;Município;municipio
+Serviço Prestado;Código CTN;codigoctn
+Serviço Prestado;Descrição CTN;descricaoctn
+Serviço Prestado;Código CTM;codigoctm
+Serviço Prestado;Descrição CTM;descricaoctm
+Serviço Prestado;Código NBS;codigonbs
+Serviço Prestado;Descrição NBS;descricaonbs
+Serviço Prestado;Descrição do serviço;discriminacao
+Informações Complementares;Número de documento de responsabilidade técnica;numerodocumentoresponsabilidade
+Informações Complementares;Documento de referência;documentoreferencia
+Informações Complementares;Informações complementares;informacoescomplementares
+Informações Complementares;Número do Pedido, Ordem de Compra, Ordem de Serviço ou Projeto que autorize a prestação do serviço em operações B2B;numerotipodocumento
+Informações Complementares;Itens do Pedido, Ordem de Compra, Ordem de Serviço ou Projeto;itensdocumento
+ISSQN;Código TRIBUTAVEL;codigotributavel
+ISSQN;Descrição TRIBUTAVEL;descricaotributavel
+ISSQN;Município de Incidência;municipioincidencia
+ISSQN;Tipo de Imunidade;tipoimunidade
+ISSQN;Suspensão do ISSQN;suspensaoissqn
+ISSQN;Número processo suspensão;numeroprocessosuspensao
+ISSQN;Benefício Municipal – BM;beneficiomunicipal
+ISSQN;VALOR_SERVICO;valorservicos
+ISSQN;DESCONTO_INCONDICIONADO_VAL;descontoincondicionado
+ISSQN;DESCONTO_CONDICIONADO_VAL;descontocondicionado
+ISSQN;TOTAL_AJUSTES_BC_ISSQN_VAL;totalajustesbcissqn
+ISSQN;TOTAL_BENEFICIO_MUNICIPAL_VAL;totalbeneficiomunicipal
+ISSQN;BASE_CALCULO_VAL;basecalculo
+ISSQN;ALIQUOTA_VAL;aliquota
+ISSQN;VALOR_ISSQN_VAL;valoriss
+ISSQN;VALOR_ISSQN_RETIDO_VAL;valorissretido
+ISSQN;Código RETENCAO;issretido
+ISSQN;Descrição RETENCAO;descricaoretencao
+IBS/CBS;Código CST;codigoclasstrib
+IBS/CBS;Descrição CST;descricaocst
+IBS/CBS;Código CCT;codigocct
+IBS/CBS;Descrição CCT;descricaocct
+IBS/CBS;Código CIOP;codigoindicadoroperacao
+IBS/CBS;Descrição CIOP;descricaociop
+IBS/CBS;BASE_CALCULO_IBS_CBS_VAL;basecalculoibscbs
+IBS/CBS;VALORES_AJUSTE_BC_IBS_CBS_VAL;valoresajustebcibscbs
+IBS/CBS;VALORES_REEMB_REPASSE_RESSARC_VAL;valoresreembrepasseressarc
+IBS/CBS;VALORES_AJUSTE_BC_LOCACAO_IMOVEIS_VAL;valoresajustebclocacaoimoveis
+IBS/CBS;ALIQUOTA_CBS_VAL;aliquotacbs
+IBS/CBS;REDUCAO_ALIQUOTA_CBS_VAL;reducaoaliquotacbs
+IBS/CBS;ALIQUOTA_EFETIVA_CBS_VAL;aliquotaefetivacbs
+IBS/CBS;CBS_TOTAL_VAL;cbstotal
+IBS/CBS;ALIQUOTA_IBS_ESTADUAL_VAL;aliquotaibsestadual
+IBS/CBS;REDUCAO_ALIQUOTA_IBS_ESTADUAL_VAL;reducaoaliquotaibsestadual
+IBS/CBS;ALIQUOTA_EFETIVA_IBS_ESTADUAL_VAL;aliquotaefetivaibsestadual
+IBS/CBS;VALOR_IBS_ESTADUAL_VAL;valoribsestadual
+IBS/CBS;ALIQUOTA_IBS_MUNICIPAL_VAL;aliquotaibsmunicipal
+IBS/CBS;REDUCAO_ALIQUOTA_IBS_MUNICIPAL_VAL;reducaoaliquotaibsmunicipal
+IBS/CBS;ALIQUOTA_EFETIVA_IBS_MUNICIPAL_VAL;aliquotaefetivaibsmunicipal
+IBS/CBS;VALOR_IBS_MUNICIPAL_VAL;valoribsmunicipal
+IBS/CBS;VALOR_IBS_TOTAL_VAL;valoribstotal
+Outros Tributos;Código PIS;codigopis
+Outros Tributos;Descrição PIS;descricaopis
+Outros Tributos;BASE_CALCULO_PIS_COFINS_VAL;basecalculopiscofins
+Outros Tributos;PIS_ALIQUOTA_VAL;pisaliquota
+Outros Tributos;PIS_DEBITO_VAL;pisdebitoapuracao
+Outros Tributos;Código DESCRICAO_CONTRIBUICOES;codigodescricaocontribuicoes
+Outros Tributos;Descrição DESCRICAO_CONTRIBUICOES;descricaocontribuicoes
+Outros Tributos;IRPF_VAL;irpf
+Outros Tributos;CONTRIB_SOCIAL_VAL;contribuicoessociaisretidas
+Outros Tributos;CONTRIB_PREV_VAL;contribuicaoprevidenciariaretida
+Valores totais da NFS-e;VALOR_LIQUIDO_VAL;valorliquidonfse
+Valores totais da NFS-e;VALOR_TOTAL_NFSE_VAL;valortototalnfse
+Total dos tributos;ALIQUOTA_SIMPLES_VAL;aliquotasimplesnacional
+Evento de Cancelamento de NFS-e;Autor do Evento;autorcancelamento
+Evento de Cancelamento de NFS-e;Data do Evento;datacancelamento
+Evento de Cancelamento de NFS-e;Data do registro do Evento;dataregistrocancelamento
+Evento de Cancelamento de NFS-e;Número do Pedido de Registro de Evento;numeropedidocancelamento
+Evento de Cancelamento de NFS-e;Código JUSTIFICATIVA;codigojustificativacancelamento
+Evento de Cancelamento de NFS-e;Descrição JUSTIFICATIVA;descricaojustificativacancelamento
+Evento de Cancelamento de NFS-e;Justificativa;motivocancelamento

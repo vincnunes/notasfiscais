@@ -1,0 +1,725 @@
+soup = 
+ <!DOCTYPE html>
+ 
+ <html lang="pt-BR">
+ <head>
+ <head>
+ <meta content="width=device-width" name="viewport"/>
+ <title>NFS-e | Portal Contribuinte</title>
+ <!--link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,
+700i" rel="stylesheet"-->
+ <link href="../../../../../css/view/pFIejuQkAjItMBe9kttgsOupDt-4ovzYElQSv4EZf-c1.css" rel="stylesheet"/>
+ <link href="../../../../../css/view/ELSCd1M3wF7qVoekrDgI-eB23LJO1732MHiPFo1jsk81.css" rel="stylesheet"/>
+ <script type="text/javascript">
+ window.UrlBase = "https://www.nfse.gov.br/emissornacional/";
+ window.UrlRest = "https://restnfseprod.srv.cd.serpro";
+ window.sessionStorage.setItem("accessToken",
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRobWV0aG9kIjoiU0VOSEEiLCJ1bmlxdWVfbmFtZSI6IiIsImluc2NyaWNhbyI6IjIzNjc0NzE0MDAwMTgwIiwidGlwb19pbnNjcmljYW8iOiJDTlBKIiwibm9tZSI6IiIsInJvbGUiOiJDT05UUklCVUlOVEUiLCJuYmYiOjE3OTQ1NzIxMDcsImV4cCI6MTc5NDY2MjEwNywiaWF0IjoxNzk0NTcyMTA3LCJpc3MiOiJodHRwOi8vd3d3LnNlcnByby5nb3YuYnIifQ.viHaBmxooaGY_lZ4jwSYBG55oe8hbrlwNpRz-nhxtzM");
+ window.sessionTimeout = 1200;
+ window.sessionTimeoutAtivo = null;
+ </script>
+ <script src="../../../../../js/view/XuZeTG-Ea0QBTOkvxaTAV3wo-T1VP4wO9eoDGL4uH2U1.js"></script>
+ <style type="text/css">
+ .dropdown-submenu:hover>.dropdown-menu{display:none}
+ </style>
+ <script src="../../../../../js/view/xNk_rCN1utzxULNvGH9fMciTnQaAAgj9bgp6wNTdbXo1.js"></script>
+ <style>
+ :is([id*='google_ads_iframe'],
+[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,
+[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,
+.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,
+#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}
+ </style>
+ </head>
+ </head>
+ <body>
+ <nav class="navbar navbarMini navbar-default navbar-fixed-top">
+ <div class="container">
+ <div class="navbar-header">
+ <div class="navbar-brand">
+ <a href="https://www.nfse.gov.br/EmissorNacional/"><img alt="Logo NFS-e" src="../../../../../img/logo-nfse-assinatura-horizontal.svg"/></a>
+ </div>
+ </div>
+ <ul class="nav navbar-nav navbar-right">
+ <li>
+ Logado como: <span class="inscricao">23.674.714/0001-80</span>
+ </li>
+ <li>
+ <div class="timer pull-right"><span class="sessionTimeout">20:00</span></div>
+ </li>
+ </ul>
+ </div>
+ </nav>
+ <button id="btnTopo" onclick="ScrollToTop()" title="Rolar para o topo"></button>
+ <a class="skip-link" href="#main-content">Ir para conteúdo</a>
+ <div class="pnlMarcadorAmbiente"><span style="display: block;height: 5px;"></span></div>
+ <nav class="navbar navbar-default navbar-static-top">
+ <div class="container">
+ <div class="navbar-header">
+ <button aria-controls="navbar" aria-expanded="false" class="navbar-toggle collapsed" data-target="#navbar" data-toggle="collapse" type="button">
+ <span class="sr-only">Toggle navigation</span>
+ <span class="icon-bar"></span>
+ <span class="icon-bar"></span>
+ <span class="icon-bar"></span>
+ </button>
+ <div class="navbar-brand completa">
+ <a href="https://www.nfse.gov.br/EmissorNacional/"><img alt="Logo NFS-e" src="../../../../../img/logo-nfse-assinatura-horizontal.svg"/></a>
+ </div>
+ <div class="navbar-brand simples">
+ <a href="https://www.nfse.gov.br/EmissorNacional/"><img alt="Logo NFS-e" src="../../../../../img/logo-header-simples.svg"/></a>
+ </div>
+ </div>
+ <div class="navbar-collapse collapse" id="navbar">
+ <ul class="nav navbar-nav navbar-right">
+ <li>
+ <a data-placement="bottom" data-toggle="tooltip" href="https://www.nfse.gov.br/EmissorNacional/" title="Principal"><div><img src="../../../../../img/menu-home-35.svg"/></div><span class="nome-mobile">Página Principal</span></a>
+ </li>
+ <li class="dropdown">
+ <a aria-expanded="false" aria-haspopup="true" class="dropdown-toggle" data-hover="dropdown" data-toggle="dropdown" href="#" role="button">
+ <div><img src="../../../../../img/menu-nova-35.svg"/><span class="caret"></span></div><span class="nome-mobile">Nova NFS-e</span>
+ </a>
+ <ul class="dropdown-menu main-menu" style="right: -5px; margin-top: 5px;">
+ <li class="dropdown-header titulo-menu">Tipos de emissão:</li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/DPS/Pessoas">Emissão completa</a>
+ </li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/DPS/Simplificada">Emissão simplificada</a>
+ </li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/ByPass/Pessoas">Emissão por decisão administrativa/judicial</a>
+ </li>
+ </ul>
+ </li>
+ <li class="dropdown">
+ <a aria-expanded="false" aria-haspopup="true" class="dropdown-toggle" data-hover="dropdown" data-toggle="dropdown" href="#" role="button">
+ <div><img src="../../../../../img/menu-notas-35.svg"/><span class="caret"></span></div><span class="nome-mobile">Notas</span>
+ </a>
+ <ul class="dropdown-menu main-menu" style="right: -5px; margin-top: 5px;">
+ <li class="dropdown-header titulo-menu">Consultas:</li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/Notas/Emitidas">NFS-e Emitidas</a>
+ </li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/Notas/Recebidas">NFS-e Recebidas</a>
+ </li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/Notas/Rascunhos">Rascunhos</a>
+ </li>
+ </ul>
+ </li>
+ <li class="divisor"></li>
+ <li class="dropdown perfil">
+ <a aria-expanded="false" aria-haspopup="true" class="dropdown-toggle" data-hover="dropdown" data-toggle="dropdown" href="#" role="button" style="padding: 11px 20px;">
+ <div class="simples">
+ <span class="nome">682 SOLUCOES EM TECNOLOGIA DA INFORMACAO LTDA</span>
+ <span class="inscricao">
+ CNPJ: 
+ 23.674.714/0001-80
+ </span>
+ <span class="caret"></span>
+ </div>
+ <span class="nome-mobile">Perfil</span>
+ </a>
+ <ul class="dropdown-menu main-menu" style="right: 0px; margin-top: 0px;">
+ <li class="dropdown-header titulo-menu">Meu perfil:</li>
+ <li>
+ <a href="javascript:void(0);" id="btnModalProcuracoes">Procuração/Representação</a>
+ </li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/Perfil/Configuracao">Configurações</a>
+ </li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/Perfil/ServicosFavoritos">Serviços Favoritos</a>
+ </li>
+ <li class="divider" role="separator"></li>
+ <li>
+ <a href="https://www.nfse.gov.br/EmissorNacional/Login/Sair">Sair com segurança</a>
+ </li>
+ </ul>
+ </li>
+ </ul>
+ </div>
+ </div>
+ </nav>
+ <nav class="navbar navbar-default navbar-breadcrumbs">
+ <div class="container">
+ <div class="timer pull-right">Tempo restante da sessão: <span class="sessionTimeout">20:00</span></div>
+ <div class="breadcrumbs">
+ <span class="nome-sistema">
+ <a href="https://www.nfse.gov.br/EmissorNacional/">
+ <i class="fa fa-home"></i>Home
+ </a>
+ </span>
+ <span class="separador">::</span>
+ 
+ NFS-e
+ <span class="separador">::</span>
+ 
+ Visualização
+ </div>
+ </div>
+ </nav>
+ <div class="container container-fluid-xl container-body" id="main-content">
+ <div class="navbar navbar-nfse" id="pnlComandos">
+ <div class="navbar-collapse collapse" id="searchbar">
+ <ul class="nav navbar-nav">
+ <li>
+ <a aria-expanded="false" aria-haspopup="true" class="btn btn-lg btn-primary dropdown-toggle" data-toggle="dropdown" href="#" id="btnNovaNFSe2">
+ <img src="../../../../../img/btn-novo.svg"/><span>Nova NFS-e</span> <span class="caret"></span>
+ </a>
+ <ul class="dropdown-menu">
+ <li><a href="https://www.nfse.gov.br/EmissorNacional/DPS/Pessoas">Emissão completa</a></li>
+ <li><a href="https://www.nfse.gov.br/EmissorNacional/DPS/Simplificada">Emissão simplificada</a></li>
+ <li><a href="https://www.nfse.gov.br/EmissorNacional/ByPass/Pessoas">Emissão por decisão administrativa/judicial</a></li>
+ </ul>
+ </li>
+ <li>
+ <a class="btn btn-lg btn-info" href="https://www.nfse.gov.br/EmissorNacional/Notas/Emitidas">
+ <img alt="Voltar" src="../../../../../img/btn-voltar.svg"/>
+ <span>Voltar</span>
+ </a>
+ </li>
+ <li>
+ <a class="btnDownload btn btn-lg btn-info" data-toggle="tooltip" href="https://www.nfse.gov.br/EmissorNacional/Notas/Download/NFSe/23044002223674714000180000000000008926115368631830" id="btnDownloadXml" title="Download XML">
+ <img src="../../../../../img/btn-xml.svg"/>
+ <span>Download XML</span>
+ </a>
+ </li>
+ <li>
+ <a class="btnDownload btn btn-lg btn-info" data-toggle="tooltip" href="https://www.nfse.gov.br/EmissorNacional/Notas/Download/DANFSe/23044002223674714000180000000000008926115368631830" id="btnDownloadDANFSE" title="Download DANFSe">
+ <img src="../../../../../img/btn-pdf.svg"/>
+ <span>Download DANFSe</span>
+ </a>
+ </li>
+ <li>
+ <a class="btn btn-lg btn-info" href="https://www.nfse.gov.br/EmissorNacional/Notas/Visualizar/Impressao?chave=UmljV2V1Y25SZlAyb3VLbURtOS83MGlGSERWSm5qcGJuTDFmNjBTdktkSTFTQkp4d3MrMmZMMGJDMmxmTzczNU5sWmEzb0NvMXNnPQ2" target="_blank">
+ <img alt="Versão para impressão" src="../../../../../img/btn-print.svg"/>
+ <span>Imprimir</span>
+ </a>
+ </li>
+ <li>
+ <a class="btn btn-lg btn-info" href="https://www.nfse.gov.br/EmissorNacional/Notas/Emitidas">
+ <img alt="NFS-e Emitidas" src="../../../../../img/btn-nfse.svg"/>
+ <span>NFS-e Emitidas</span>
+ </a>
+ </li>
+ </ul>
+ </div>
+ </div>
+ <div class="panel panel-default panelExterno" xmlns:msxsl="urn:schemas-microsoft-com:xslt" xmlns:n="http://www.sped.fazenda.gov.br/nfse">
+ <h3 class="panel-title">Informações da NFS-e</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-7">
+ <div class="form-group"><label class="control-label"><span>Chave de acesso</span></label><span class="form-control-static texto">23044002223674714000180000000000008926115368631830</span></div>
+ </div>
+ <div class="col-md-5">
+ <div class="form-group"><label class="control-label"><span>Município Emissor</span></label><span class="form-control-static texto">Fortaleza/CE</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Número</span></label><span class="form-control-static texto">89</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Situação</span></label><span class="form-control-static texto">100 - NFS-e Gerada</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Emitente</span></label><span class="form-control-static texto">1 - Prestador</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Finalidade</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Ambiente Gerador</span></label><span class="form-control-static texto">2 - Sefin Nacional NFS-e</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Versão da Aplicação</span></label><span class="form-control-static texto">EmissorWeb_1.6.0.0</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Data de geração</span></label><span class="form-control-static texto">06/11/2026 
+ às
+ 16:52:29-03:00</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Versão do Leiaute</span></label><span class="form-control-static texto">1.01</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="panel panel-default panelExterno" xmlns:msxsl="urn:schemas-microsoft-com:xslt" xmlns:n="http://www.sped.fazenda.gov.br/nfse">
+ <h3 class="panel-title">Informações da DPS</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Número</span></label><span class="form-control-static texto">384</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Série</span></label><span class="form-control-static texto">70000</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Data de emissão</span></label><span class="form-control-static texto">06/11/2026 
+ às
+ 16:52:29-03:00</span></div>
+ </div>
+ <div class="col-md-2">
+ <div class="form-group"><label class="control-label"><span>Versão</span></label><span class="form-control-static texto">1.01</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <ul class="nav nav-tabs" xmlns:msxsl="urn:schemas-microsoft-com:xslt" xmlns:n="http://www.sped.fazenda.gov.br/nfse">
+ <li class="active"><a data-toggle="tab" href="#pessoas">Pessoas</a></li>
+ <li><a data-toggle="tab" href="#servicos">Serviço</a></li>
+ <li><a data-toggle="tab" href="#valores">Valores</a></li>
+ </ul>
+ <div class="tab-content" xmlns:msxsl="urn:schemas-microsoft-com:xslt" xmlns:n="http://www.sped.fazenda.gov.br/nfse">
+ <div class="tab-pane fade in active" id="pessoas">
+ <div class="panel panel-default panelExterno">
+ <h3 class="panel-title">Prestador/Fornecedor</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Razão Social</span></label><span class="form-control-static texto">682 SOLUCOES EM TECNOLOGIA DA INFORMACAO LTDA</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>CNPJ</span></label><span class="form-control-static texto">23.674.714/0001-80</span></div>
+ </div>
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Inscrição Municipal</span></label><span class="form-control-static texto">
+ -
+ </span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Situação Perante o Simples Nacional</span></label><span class="form-control-static texto">Microempresa ou Empresa de Pequeno Porte (ME/EPP)</span></div>
+ </div>
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Regime Especial de Tributação</span></label><span class="form-control-static texto">Nenhum</span></div>
+ </div>
+ </div>
+ <div class="retratil">
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Endereço do Estabelecimento/Domicílio</span></label><span class="form-control-static texto">AVENIDA MINISTRO JOSE AMERICO
+ , 326
+ , Bairro PARQUE IRACEMA
+ , CEP 60824245,
+Fortaleza/CE</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Telefone</span></label><span class="form-control-static texto">(85)3636-0682</span></div>
+ </div>
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Email</span></label><span class="form-control-static texto">contato@682solucoes.com.br</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="panel panel-default panelExterno">
+ <h3 class="panel-title">Tomador/Adquirente</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>CNPJ</span></label><span class="form-control-static texto">02.607.815/0001-69</span></div>
+ </div>
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Inscrição Municipal</span></label><span class="form-control-static texto">
+ -
+ </span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Nome/Razão Social</span></label><span class="form-control-static texto">TUMI CONSTRUCOES EMPREENDIMENTOS E LOGISTICA LTDA</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Endereço do Estabelecimento/Domicílio</span></label><span class="form-control-static texto">PAIS LEME
+ , 215
+ /CONJ 2715 16 17 20
+ , Bairro PINHEIROS
+ , CEP 05424150,
+São Paulo/SP</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Telefone</span></label><span class="form-control-static texto">(11)97224-6172</span></div>
+ </div>
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Email</span></label><span class="form-control-static texto">comercial@tumi.com.br</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="tab-pane fade" id="servicos">
+ <div class="panel panel-default panelExterno">
+ <h3 class="panel-title">Serviço Prestado</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>País</span></label><span class="form-control-static texto">Brasil</span></div>
+ </div>
+ <div class="col-md-6">
+ <div class="form-group"><label class="control-label"><span>Município</span></label><span class="form-control-static texto">Fortaleza/CE</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Código de Tributação Nacional</span></label><span class="form-control-static texto">010501 - Licenciamento ou cessão de direito de uso de programas de computação.</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Código de Tributação Municipal</span></label><span class="form-control-static texto">002 - Licenciamento de programas de informatica nao-customizaveis</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Item da NBS correspondente ao serviço prestado</span></label><span class="form-control-static texto">111032200 - Licenciamento de direitos de uso de programas de computador (software)</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Descrição do serviço</span></label><span class="form-control-static texto">LICENÇA ANUAL DE USO DO SOFTWARE SEOBRA PARA 1 USUÁRIO OBS.: EMPRESA OPTANTE PELO SIMPLES NACIONAL TRIBUTADA À ALÍQUOTA APROXIMADA DE 16%</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="panel panel-default panelExterno">
+ <h3 class="panel-title">Informações Complementares</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Número de documento de responsabilidade técnica</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Documento de referência</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Informações complementares</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Número do Pedido, Ordem de Compra,
+Ordem de Serviço ou Projeto que autorize a prestação do serviço em operações B2B</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Itens do Pedido, Ordem de Compra,
+Ordem de Serviço ou Projeto</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="tab-pane fade" id="valores">
+ <div class="panel panel-default panelExterno">
+ <h3 class="panel-title">ISSQN</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Número da NFS-e</span></label><span class="form-control-static texto">89</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Tributação do ISSQN</span></label><span class="form-control-static texto">1 - Operação Tributável</span></div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>País Resultado da Prestação de Serviço</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Município de Incidência</span></label><span class="form-control-static texto">Fortaleza/CE</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Tipo de Imunidade</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Suspensão do ISSQN</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Número processo suspensão</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Benefício Municipal - BM</span></label><span class="form-control-static texto">-</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valor do Serviço</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">999,
+90</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Desconto incondicionado</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Desconto condicionado</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Total Ajustes BC ISSQN</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">0,
+00</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Total Benefício Municipal</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">0,
+00</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Base de Cálculo</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Alíquota</span></label><div class="input-group"><span class="form-control-static texto numero">
+ 0,
+00
+ </span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Valor do ISSQN</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Retenção</span></label><span class="form-control-static texto">1 - Não Retido</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="panel panel-default panelExterno">
+ <h3 class="panel-title">IBS/CBS</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Código de Situação Tributária</span></label><span class="form-control-static texto">000 - Tributação integral</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Código de Classificação Tributária</span></label><span class="form-control-static texto">000001 - Situações tributadas integralmente pelo IBS e CBS.</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Item da NBS correspondente ao serviço prestado</span></label><span class="form-control-static texto">111032200 - Licenciamento de direitos de uso de programas de computador (software)</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Código indicador da operação</span></label><span class="form-control-static texto">100501 - Demais bens móveis imateriais, inclusive direitos, em operações onerosas - Local do domicílio principal do adquirente residente ou domiciliado no País. Nas aquisições indicadas no art. 11, §4º, II,
+considera-se domicílio principal do adquirente o estabelecimentro matriz</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Base de cálculo para IBS/CBS</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">999,
+90</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valores de Ajuste BC IBS/CBS</span></label><span class="form-control-static texto numero">-</span></div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valores de Reemb./Repasse/Ressarc.</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">0,
+00</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valores de Ajuste BC Locação de Imóveis</span></label><span class="form-control-static texto numero">-</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Alíquota CBS</span></label><div class="input-group"><span class="form-control-static texto numero">0,
+90</span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Redução Alíquota CBS</span></label><div class="input-group"><span class="form-control-static texto numero">
+ 0,
+00
+ </span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Alíquota Efetiva CBS</span></label><div class="input-group"><span class="form-control-static texto numero">0,
+90</span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valor CBS Total</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">9,
+00</span></div>
+ </div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Alíquota IBS Estadual</span></label><div class="input-group"><span class="form-control-static texto numero">0,
+10</span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Redução Alíquota IBS Estadual</span></label><div class="input-group"><span class="form-control-static texto numero">
+ 0,
+00
+ </span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Alíquota Efetiva IBS Estadual</span></label><div class="input-group"><span class="form-control-static texto numero">0,
+10</span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valor IBS Estadual</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">1,
+00</span></div>
+ </div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Alíquota IBS Municipal</span></label><div class="input-group"><span class="form-control-static texto numero">0,
+00</span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Redução Alíquota IBS Municipal</span></label><div class="input-group"><span class="form-control-static texto numero">
+ 0,
+00
+ </span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Alíquota Efetiva IBS Municipal</span></label><div class="input-group"><span class="form-control-static texto numero">0,
+00</span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valor IBS Municipal</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">0,
+00</span></div>
+ </div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-9"></div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>Valor IBS Total</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">1,
+00</span></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="panel panel-default panelExterno">
+ <h3 class="panel-title">Outros Tributos</h3>
+ <div class="panel-body">
+ <div class="row">
+ <div class="col-md-12">
+ <div class="form-group"><label class="control-label"><span>Situação tributária do PIS/COFINS</span></label><span class="form-control-static texto">Não informado</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Base de cálculo PIS/COFINS</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>PIS - Alíquota</span></label><div class="input-group"><span class="form-control-static texto numero">5,
+00</span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>PIS - Débito Apuração Própria</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>COFINS - Alíquota</span></label><div class="input-group"><span class="form-control-static texto numero">
+ 0,
+00
+ </span><span class="input-group-addon">%</span></div>
+ </div>
+ </div>
+ <div class="col-md-3">
+ <div class="form-group"><label class="control-label"><span>COFINS - Débito Apuração Própria</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Descrição Contribuições Sociais - Retidas</span></label><span class="form-control-static texto">0 - PIS/COFINS/CSLL Não Retidos</span></div>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>IRRF</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Contribuições Sociais - Retidas</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ <div class="col-md-4">
+ <div class="form-group"><label class="control-label"><span>Contribuição Previdenciária - Retida</span></label><div class="input-group"><span class="input-group-addon">R$</span><span class="form-control-static texto numero">
+ 0,
+00
+ </span></div>
+ </div>
+ </div>
+ </div>
