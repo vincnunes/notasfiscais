@@ -934,6 +934,57 @@ class ClienteNfseNacional:
             logger.error(f"Erro ao baixar {extensao}: {e}")
             return ""
 
+    @staticmethod
+    def get_image_button_class(soup: BeautifulSoup, titlebutton: str) -> Tag:
+        svg_tag = soup.new_tag("svg")
+        svg_tag["viewBox"] = "0 0 24 24"
+        svg_tag["fill"] = "none"
+        svg_tag["stroke"] = "currentColor"
+        svg_tag["stroke-linecap"] = "round"
+        svg_tag["stroke-linejoin"] = "round"
+        if titlebutton == "Substituída":
+            line_tag = soup.new_tag("line")
+            line_tag["x1"] = "18"
+            line_tag["y1"] = "6"
+            line_tag["x2"] = "6"
+            line_tag["y2"] = "18"
+            svg_tag.append(line_tag)
+            
+            line_tag["x1"] = "6"
+            line_tag["y1"] = "6"
+            line_tag["x2"] = "18"
+            line_tag["y2"] = "18"
+            svg_tag.append(line_tag)
+            """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>"""
+        elif titlebutton == "Cancelada":
+            poly_tag = soup.new_tag("polyline")
+            poly_tag["points"] = "17 1 21 5 17 9"
+            svg_tag.append(poly_tag)
+            path_tag = soup.new_tag("path")
+            path_tag["d"] = "M3 11V9a4 4 0 0 1 4-4h14"
+            svg_tag.append(path_tag)
+            poly_tag["points"] = "7 23 3 19 7 15"
+            svg_tag.append(poly_tag)
+            path_tag["d"] = "M21 13v2a4 4 0 0 1-4 4H3"
+            svg_tag.append(path_tag)
+            """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>"""            
+        else:
+            poly_tag = soup.new_tag("polyline")
+            poly_tag["points"] = "20 6 9 17 4 12"
+            svg_tag.append(poly_tag)
+            """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>"""
+
+        return svg_tag
     """
         Informar o nome da tag oculta que será manipulada.
         Os dados de código e descrição serão extraídos do span_text no formato 'código - descrição'.
@@ -1233,8 +1284,44 @@ class ClienteNfseNacional:
                     for img_tag in soup.find_all("img", src=True):
                         if img_tag["src"].startswith("/EmissorNacional/img/"):
                             img_tag["src"] = f"../../../../../img/{img_tag['src'].split('/')[-1]}"
-                    # Ajustar os campos do tipo data que contém a formatação "dd/mm/aaaa' às 'HH:MM:ss'-03:00'" para o formato "aaaa-mm-dd HH:MM:ss"
                     
+                    # Procurar pelos botões com a classe "btn btn-lg" e exibir seus IDs
+                    botoes = soup.find_all("a", class_=lambda text: text and "btn btn-lg" in text)
+                    for a_tag in botoes:
+                        remove = ["btnNovaNFSe2","Voltar","btnDownloadXml","Imprimir","NFS-e Emitidas"]
+                        botaonome = None
+                        if "id" not in a_tag.attrs:
+                            botaonome = a_tag.find_next("span").get_text(strip=True)
+                            print("Nome:", botaonome)
+                        else:
+                            botaonome = a_tag['id']
+                            print(f"Id: {botaonome}")
+
+                        if botaonome in remove:
+                            print(f"Removendo botão: {botaonome}")
+                            a_tag.decompose()
+                        else:
+                            titlebutton = None
+                            class_button = "badge-pill valida"
+
+                            if soup.find("h3", string=lambda text: (text and "Cancelamento" in text) and (text and "Substituição" in text)):
+                                titlebutton = "Substituída"
+                                class_button = "badge-pill substituida"
+                            elif soup.find("h3", string=lambda text: (text and "Cancelamento" in text) and not (text and "Substituição" in text)):
+                                titlebutton = "Cancelada"
+                                class_button = "badge-pill cancelada"
+                            else:
+                                titlebutton = "Válida"
+
+                            ancester = a_tag.find_parent("li")
+                            li_tag = soup.new_tag("li")
+                            span_tag = soup.new_tag("span")
+                            span_tag["class"] = class_button
+                            span_tag.append(self.get_image_button_class(soup, titlebutton))
+                            li_tag.append(span_tag)
+                            span_tag.string = titlebutton
+                            ancester.append(li_tag)
+
                     identificacao_nfe = soup.find("h3", string="Informações da NFS-e")
                     if identificacao_nfe:
                         datageracao = self.data_converter(identificacao_nfe.find_next("label", string="Data de geração").find_next("span", class_="form-control-static texto").get_text(strip=True))
