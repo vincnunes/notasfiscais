@@ -13,10 +13,14 @@ from typing import TYPE_CHECKING
 from dotenv import load_dotenv
 from psycopg import connect, sql
 
+
+
 if TYPE_CHECKING:
     from core.html_parser import CampoHtml
 
 if __package__:
+    from core.constants import RAIZ_PROJETO
+    ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas" 
     from core.html_parser import extrair_campos_html
     from core.importacao_nfse import (
         HTMLS_PADRAO,
@@ -27,6 +31,8 @@ if __package__:
     )
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from constants import RAIZ_PROJETO
+    ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas" 
     from html_parser import extrair_campos_html
     from importacao_nfse import (
         HTMLS_PADRAO,
@@ -87,6 +93,24 @@ def inserir_objeto_json(conexao, objeto_json: str | bytes | dict) -> None:
         cursor.execute(consulta, tuple(dados.values()))
 
 
+def atualizar_objeto_json(conexao, objeto_json: str | bytes | dict) -> None:
+    """Atualiza as colunas presentes no JSON pela chave de acesso."""
+    dados = ler_objeto_json(objeto_json)
+    chaveacesso = _valor_obrigatorio(dados, "chaveacesso")
+    _valor_obrigatorio(dados, "numero")
+    del dados["chaveacesso"]
+    consulta = sql.SQL("UPDATE {} SET {} WHERE {} = %s").format(
+        sql.Identifier("financeiro", "tb_notafiscal"),
+        sql.SQL(", ").join(
+            sql.SQL("{} = {}").format(sql.Identifier(coluna), sql.Placeholder())
+            for coluna in dados
+        ),
+        sql.Identifier("chaveacesso"),
+    )
+    with conexao.cursor() as cursor:
+        cursor.execute(consulta, (*dados.values(), chaveacesso))
+
+
 def importar_htmls(conexao, diretorio: str | Path) -> int:
     """Insere os HTMLs de um diretório, sem efetuar commit ou rollback."""
     diretorio = Path(diretorio)
@@ -106,11 +130,26 @@ def main() -> None:
     if not database_url:
         raise RuntimeError("Configure a variável de ambiente DATABASE_URL")
 
-    caminho = HTMLS_PADRAO[0]
-    objeto_json = criar_objeto_json(caminho)
-    with connect(database_url) as conexao:
-        inserir_objeto_json(conexao, objeto_json)
-    print(f"NFS-e importada: {caminho}")
+    caminho = ARQUIVOS_HTML_PADRAO / "2026" / "12"
+    # Identificar todos os arquivos html encontrados no caminho especificado, considerando as subpastas e a estrutura de diretórios e criar o objeto JSON correspondente de cada arquivo
+    arquivos_html = sorted(Path(caminho).rglob("*.html"))
+    for arquivo in arquivos_html:
+        objeto_json = criar_objeto_json(arquivo)
+        with connect(database_url) as conexao:
+            # indentificar se o registro já existe no banco antes de inserir, através da chave de acesso
+            dados = ler_objeto_json(objeto_json)
+            chaveacesso = dados.get("chaveacesso")
+            with conexao.cursor() as cursor:
+                cursor.execute(
+                    "SELECT 1 FROM financeiro.tb_notafiscal WHERE chaveacesso = %s",
+                    (chaveacesso,)
+                )
+                if cursor.fetchone():
+                    print(f"NFS-e já existe no banco: {arquivo}")
+                    atualizar_objeto_json(conexao, objeto_json)
+                else:
+                    inserir_objeto_json(conexao, objeto_json)
+        print(f"NFS-e importada: {arquivo}")
 
 
 if __name__ == "__main__":

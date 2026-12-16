@@ -1,3 +1,7 @@
+from pathlib import Path
+
+RAIZ_PROJETO = Path(__file__).resolve().parents[1]
+
 """
     criar uma constante com os valores de campos padrão.
 """

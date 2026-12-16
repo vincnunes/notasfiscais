@@ -29,6 +29,10 @@ Para importar valores com os tipos definidos em `FIELDS_HTML`,
 `table_field`; decimais recebem sempre duas casas e datas mantêm o fuso
 horário. `inserir_objeto_json` lê o JSON, valida as chaves contra
 `FIELDS_HTML`, reconstrói os tipos Python e executa o `INSERT` parametrizado.
+`atualizar_objeto_json` aplica a mesma validação e atualiza, pela
+`chaveacesso`, somente as colunas presentes no JSON. Valores nulos substituem
+os valores existentes; campos ausentes permanecem inalterados. Como na inserção,
+`chaveacesso` e `numero` são obrigatórios e a transação pertence ao chamador.
 
 Uma tabela compatível precisa incluir as colunas dos `table_field` recebidos,
 além de `campos_html`. O documento original propunha:
