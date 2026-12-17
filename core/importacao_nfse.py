@@ -125,9 +125,14 @@ def converter_valor_html(valor: str, tipo: str) -> ValorTipado:
     if tipo in {"date", "timestamp"}:
         formatos = (
             "%Y-%m-%d %H:%M:%S%z",
+            "%Y/%m/%d %H:%M:%S%z",
             "%Y-%m-%dT%H:%M:%S%z",
+            "%Y/%m/%dT%H:%M:%S%z",
             "%Y-%m-%d",
+            "%d-%m-%Y %H:%M:%S%z",
             "%d/%m/%Y %H:%M:%S%z",
+            "%d-%m-%YT%H:%M:%S%z",
+            "%d/%m/%YT%H:%M:%S%z",
             "%d/%m/%Y",
         )
         for formato in formatos:

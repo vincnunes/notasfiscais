@@ -1370,7 +1370,7 @@ class ClienteNfseNacional:
                             dataemissao_label = identificacao_dps.find_next("label", string="Data de emissão")
                             # pegar a tag span correspondente a tag label da data de emissão 
                             if dataemissao_label:
-                                compet = competencia[3:7] + "/" + competencia[:2] + "/01 00:00:00-0300"
+                                compet = competencia[3:7] + "-" + competencia[:2] + "-01 00:00:00-0300"
                                 self.add_tag(
                                     soup, "COMPETENCIA", compet, dataemissao_label
                                 )
@@ -1443,7 +1443,6 @@ class ClienteNfseNacional:
                             # Detalhes do Tomador/Adquirente
                             div_body = soup.new_tag("div")
                             div_body["class"] = "panel-body"
-                            div_body.string = "::before"
                             
                             # Linha 1 do Tomador/Adquirente
                             div_row1 = soup.new_tag("div")
@@ -1495,7 +1494,7 @@ class ClienteNfseNacional:
                             label_tag1.string = "Razão Social - TOMADOR"
                             span_tag1 = soup.new_tag("span")
                             span_tag1["class"] = "form-control-static texto"
-                            span_tag1.string = ""
+                            span_tag1.string = "CLIENTES DIVERSOS"
                             div_form_group1.append(label_tag1)
                             div_form_group1.append(span_tag1)
                             div_col1.append(div_form_group1)
@@ -1542,7 +1541,8 @@ class ClienteNfseNacional:
                             div_body.append(div_row3)
                             div_panel.append(div_body)
 
-                            identificacao_emitente.ancestor.insert_after(div_panel)
+                            previous_panel = identificacao_emitente.find_previous("div", class_="panel panel-default panelExterno")
+                            previous_panel.insert_after(div_panel)
 
 
                         identificacao_tributomunicipal = soup.find("h3", string="ISSQN")
