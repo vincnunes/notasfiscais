@@ -1,14 +1,22 @@
 import logging
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, Optional
+from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 
 from core.certificado import GerenciadorCertificadoA1
 from core.cliente_http import ClienteHttp
-from core.constants import FIELD_VALUES, FIELDS_TOMADOR, FIELDS_EMITENTE, buscar_codigo_ibge_por_nome, get_tributation_codes
+from core.constants import (
+    FIELD_VALUES,
+    FIELDS_EMITENTE,
+    FIELDS_TOMADOR,
+    buscar_codigo_ibge_por_nome,
+    get_tributation_codes,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -131,6 +139,44 @@ class ClienteNfseNacional:
         Path("downloads/xmls").mkdir(parents=True, exist_ok=True)
         Path("downloads/pdfs").mkdir(parents=True, exist_ok=True)
         Path("downloads/htmls").mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def _extrair_chave_nota(url: str) -> str:
+        """Extrai a chave de uma URL de download ou retorna o caminho local."""
+        caminho = unquote(urlsplit(url).path)
+        return Path(caminho).name
+
+    @staticmethod
+    def _normalizar_status_nota(status: Any) -> str:
+        texto = str(status or "").strip().lower().replace("-", "_")
+        texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+        return texto.rsplit("_", 1)[-1]
+
+    def reconciliar_status_download(self, chave: str, status: Any) -> list[Path]:
+        """Remove arquivos antigos em ``gerada`` quando a nota muda de status."""
+        status_normalizado = self._normalizar_status_nota(status)
+        if status_normalizado not in {"cancelada", "substituida"}:
+            return []
+
+        chave_arquivo = Path(chave).name
+        if not chave_arquivo or not Path(self.save_path).is_dir():
+            return []
+
+        removidos = []
+        for arquivo in Path(self.save_path).rglob("*"):
+            if not arquivo.is_file() or arquivo.stem != chave_arquivo:
+                continue
+            try:
+                caminho_relativo = arquivo.relative_to(self.save_path)
+            except ValueError:
+                continue
+            if "gerada" not in caminho_relativo.parts[:-1]:
+                continue
+            arquivo.unlink()
+            removidos.append(arquivo)
+            logger.info("Arquivo da nota removido após mudança de status: %s", arquivo)
+
+        return removidos
 
 
     def _obter_token_verificacao(self) -> None:
@@ -318,6 +364,7 @@ class ClienteNfseNacional:
         data_emissao: Any = None,
     ) -> str:
         """Salva o XML obtido do ADN no local configurado e retorna o caminho."""
+        self.reconciliar_status_download(chave, status)
         nome_arquivo = f"{chave}.xml"
 
         # Preparação das tags de tempo
@@ -347,7 +394,7 @@ class ClienteNfseNacional:
             "{CLIENTE}": self.razao_social or self._cnpj_usuario or "CLIENTE_DESCONHECIDO",
             "{CNPJ}": self._cnpj_usuario or "00000000000000",
             "{TIPO}": self._tipo_consulta or "outros",
-            "{STATUS}": (status or "gerada").lower(),
+            "{STATUS}": self._normalizar_status_nota(status) or "gerada",
             "{EXT}": "xmls"
         }
 
@@ -807,7 +854,9 @@ class ClienteNfseNacional:
         """Baixa XML/PDF e grava em uma estrutura dinâmica por cliente, tipo, data,
         status e extensão.
         """
-        nome_arquivo = f"{url.split('/')[-1]}.{extensao}"
+        chave = self._extrair_chave_nota(url)
+        self.reconciliar_status_download(chave, status)
+        nome_arquivo = f"{chave}.{extensao}"
 
         # Preparação das tags de tempo
         ano, mes, dia = "0000", "00", "00"
@@ -837,7 +886,7 @@ class ClienteNfseNacional:
             "{CLIENTE}": self.razao_social or self._cnpj_usuario or "CLIENTE_DESCONHECIDO",
             "{CNPJ}": self._cnpj_usuario or "00000000000000",
             "{TIPO}": self._tipo_consulta or "outros",
-            "{STATUS}": (status or "gerada").lower(),
+            "{STATUS}": self._normalizar_status_nota(status) or "gerada",
             "{EXT}": f"{extensao}s"
         }
 
@@ -910,7 +959,7 @@ class ClienteNfseNacional:
             return str(caminho_completo)
         except Exception as e:
             if extensao.lower() == "pdf":
-                chave_nota = url.split("/")[-1]
+                chave_nota = chave
                 logger.info(
                     f"Falha ao baixar PDF oficial ({e}). "
                     f"Recuperando HTML de impressão para chave (fallback): {chave_nota}"
@@ -1216,7 +1265,9 @@ class ClienteNfseNacional:
         """Baixa o XML de uma nota e salva no disco usando a estrutura configurada."""
         try:
             if self.caminho_pfx and self.senha_pfx:
-                nome_arquivo = f"{url.split('/')[-1]}.html"
+                chave_nota = self._extrair_chave_nota(url)
+                self.reconciliar_status_download(chave_nota, status)
+                nome_arquivo = f"{chave_nota}.html"
                 
                 # Preparação das tags de tempo
                 ano, mes, dia = "0000", "00", "00"
@@ -1246,7 +1297,7 @@ class ClienteNfseNacional:
                     "{CLIENTE}": self.razao_social or self._cnpj_usuario or "CLIENTE_DESCONHECIDO",
                     "{CNPJ}": self._cnpj_usuario or "00000000000000",
                     "{TIPO}": self._tipo_consulta or "outros",
-                    "{STATUS}": (status or "gerada").lower(),
+                    "{STATUS}": self._normalizar_status_nota(status) or "gerada",
                     "{EXT}": "htmls"
                 }
 
@@ -1277,8 +1328,6 @@ class ClienteNfseNacional:
                     print(f"Aviso: O arquivo {caminho_completo} já existe.")
                     return ""
                 else:
-                    chave_nota = url.split("/")[-1]
-
                     html_content = self.obter_impressao_html(chave_nota)
                     if html_content:
                         # Substituir todo o conteúdo da tag <head>, do html_content, pelo conteúdo da constante Configuracoes.HTML_HEAD
@@ -1684,7 +1733,8 @@ class ClienteNfseNacional:
 
     def baixar_pdf(self, url: str, status: str, data_emissao: Any = None) -> str:
         """Baixa o PDF de uma nota e salva no disco usando a estrutura configurada."""
-        chave = url.split("/")[-1]
+        chave = self._extrair_chave_nota(url)
+        self.reconciliar_status_download(chave, status)
         nome_arquivo = f"{chave}.pdf"
 
         ano, mes, dia = "0000", "00", "00"
@@ -1713,7 +1763,7 @@ class ClienteNfseNacional:
             "{CLIENTE}": self.razao_social or self._cnpj_usuario or "CLIENTE_DESCONHECIDO",
             "{CNPJ}": self._cnpj_usuario or "00000000000000",
             "{TIPO}": self._tipo_consulta or "outros",
-            "{STATUS}": (status or "gerada").lower(),
+            "{STATUS}": self._normalizar_status_nota(status) or "gerada",
             "{EXT}": "pdfs"
         }
 

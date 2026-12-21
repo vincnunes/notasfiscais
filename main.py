@@ -1,3 +1,4 @@
+
 """Script de exemplo para autenticar no portal e baixar notas via `core`."""
 
 import logging
@@ -6,6 +7,7 @@ import os
 from dotenv import load_dotenv
 
 from core.cliente_nfse import ClienteNfseNacional
+from core.criptografia_env import obter_variavel_protegida
 
 # Carrega as variáveis de ambiente do arquivo .env
 load_dotenv()
@@ -16,10 +18,10 @@ logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 
 def main():
     username = os.getenv("NFSE_USUARIO")
-    password = os.getenv("NFSE_SENHA")
+    password = obter_variavel_protegida("NFSE_SENHA")
 
     cert_path = os.getenv("CERTIFICADO_PATH")
-    cert_senha = os.getenv("CERTIFICADO_SENHA")
+    cert_senha = obter_variavel_protegida("CERTIFICADO_SENHA", obrigatoria=False)
 
     if not cert_path or not cert_senha:
         logging.warning("Variáveis para certificado não encontradas; seguindo sem certificado.")
@@ -44,7 +46,7 @@ def main():
         print(f"Downloads serão salvos em: downloads/{cnpj}/")
 
         # A partir daqui, a sessão já está com os cookies corretos
-        resultado = cliente.listar_notas_emitidas("01/12/2026", "17/12/2026", usar_adn=False)
+        resultado = cliente.listar_notas_emitidas("01/12/2026", "31/12/2026", usar_adn=False)
         # resultado = cliente.listar_notas_recebidas("01/01/2026", "31/01/2026")
 
         if "erro" in resultado:

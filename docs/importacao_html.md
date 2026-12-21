@@ -63,17 +63,20 @@ constante, sem gravar seus valores fiscais.
 
 Instale um driver PostgreSQL DB-API opcional, por exemplo
 `pip install 'psycopg[binary]>=3.2,<4'`. Prepare o banco a partir da proposta
-revisada e configure `DATABASE_URL` no ambiente, sem incluir credenciais no código.
+revisada e configure `DATABASE_URL` no arquivo `.env`. Para proteger a URL,
+execute `python -m core.criptografia_env`; a conexão é descriptografada em
+memória e a chave fica em `~/.config/emissor_nfse/.env.key` ou em
+`NFSE_ENCRYPTION_KEY`.
 Em seguida:
 
 ```python
-import os
 import psycopg
 
+from core.criptografia_env import obter_variavel_protegida
 from core.notafiscal_postgres import importar_htmls
 
 diretorio = "/caminho/para/htmls"
-with psycopg.connect(os.environ["DATABASE_URL"]) as conexao:
+with psycopg.connect(obter_variavel_protegida("DATABASE_URL")) as conexao:
     quantidade = importar_htmls(conexao, diretorio)
 print(f"{quantidade} notas importadas")
 ```
@@ -81,14 +84,14 @@ print(f"{quantidade} notas importadas")
 Para processar uma nota pelo fluxo tipado:
 
 ```python
-import os
 import psycopg
 
+from core.criptografia_env import obter_variavel_protegida
 from core.importacao_nfse import criar_objeto_json
 from core.notafiscal_postgres import inserir_objeto_json
 
 objeto = criar_objeto_json("/caminho/para/nota.html")
-with psycopg.connect(os.environ["DATABASE_URL"]) as conexao:
+with psycopg.connect(obter_variavel_protegida("DATABASE_URL")) as conexao:
     inserir_objeto_json(conexao, objeto)
 ```
 

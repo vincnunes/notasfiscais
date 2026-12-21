@@ -83,7 +83,21 @@ Crie um arquivo `.env` na raiz do projeto com as credenciais do portal:
 ```env
 NFSE_USUARIO=12345678000199
 NFSE_SENHA=sua_senha_aqui
+CERTIFICADO_PATH=/caminho/para/certificado.pfx
+CERTIFICADO_SENHA=senha_do_certificado
+DATABASE_URL=postgresql://usuario:senha@localhost:5432/banco
 ```
+
+Antes de executar a aplicação, proteja a senha e a URL do banco:
+
+```bash
+python -m core.criptografia_env
+```
+
+O comando gera `~/.config/emissor_nfse/.env.key`, fora do repositório, com
+permissão restrita e substitui `NFSE_SENHA` e `DATABASE_URL` por valores com
+prefixo `enc:`. Não compartilhe a chave; ela também pode ser fornecida pela
+variável de ambiente `NFSE_ENCRYPTION_KEY` em produção.
 
 Se for usar certificado A1, informe o caminho e a senha ao instanciar o cliente:
 
@@ -136,6 +150,9 @@ downloads/
 ```
 
 Se `path_structure` não informar `STATUS` ou `EXT`, o cliente os adiciona automaticamente.
+Ao receber uma nota como `cancelada` ou `substituida`, o cliente remove da pasta
+`gerada` os arquivos anteriores que tenham a mesma chave de acesso e salva o novo
+download na estrutura correspondente ao status atual.
 
 ## Importação de HTMLs para PostgreSQL
 

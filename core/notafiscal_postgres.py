@@ -4,23 +4,21 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from dotenv import load_dotenv
 from psycopg import connect, sql
-
-
 
 if TYPE_CHECKING:
     from core.html_parser import CampoHtml
 
 if __package__:
     from core.constants import RAIZ_PROJETO
-    ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas" 
+    from core.criptografia_env import obter_variavel_protegida
+
+    ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas"
     from core.html_parser import extrair_campos_html
     from core.importacao_nfse import (
         HTMLS_PADRAO,
@@ -32,7 +30,9 @@ if __package__:
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from constants import RAIZ_PROJETO
-    ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas" 
+    from criptografia_env import obter_variavel_protegida
+
+    ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas"
     from html_parser import extrair_campos_html
     from importacao_nfse import (
         HTMLS_PADRAO,
@@ -41,9 +41,6 @@ else:
         ler_objeto_json,
         mapear_campos_tabela,
     )
-
-load_dotenv()
-
 
 def _valor_obrigatorio(campos: Mapping[str, ValorTipado], coluna: str) -> ValorTipado:
     valor = campos.get(coluna, "")
@@ -126,23 +123,21 @@ def importar_htmls(conexao, diretorio: str | Path) -> int:
 
 def main() -> None:
     """Importa o HTML padrão sem receber argumentos de linha de comando."""
-    database_url = os.environ.get("DATABASE_URL")
-    if not database_url:
-        raise RuntimeError("Configure a variável de ambiente DATABASE_URL")
+    database_url = obter_variavel_protegida("DATABASE_URL_LOCAL")
 
     caminho = ARQUIVOS_HTML_PADRAO / "2026" / "12"
-    # Identificar todos os arquivos html encontrados no caminho especificado, considerando as subpastas e a estrutura de diretórios e criar o objeto JSON correspondente de cada arquivo
     arquivos_html = sorted(Path(caminho).rglob("*.html"))
+    if not arquivos_html:
+        arquivos_html = list(HTMLS_PADRAO[:1])
     for arquivo in arquivos_html:
         objeto_json = criar_objeto_json(arquivo)
         with connect(database_url) as conexao:
-            # indentificar se o registro já existe no banco antes de inserir, através da chave de acesso
             dados = ler_objeto_json(objeto_json)
             chaveacesso = dados.get("chaveacesso")
             with conexao.cursor() as cursor:
                 cursor.execute(
                     "SELECT 1 FROM financeiro.tb_notafiscal WHERE chaveacesso = %s",
-                    (chaveacesso,)
+                    (chaveacesso,),
                 )
                 if cursor.fetchone():
                     print(f"NFS-e já existe no banco: {arquivo}")

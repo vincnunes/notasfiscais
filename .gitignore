@@ -23,4 +23,6 @@ scratch/
 *.egg-info/
 dist/
 build/
-
+.html
+.pdf
+.xml

@@ -169,6 +169,62 @@ def test_baixar_html_sem_rotulos_nao_converte_chave(tmp_path, monkeypatch, html)
     assert Path(caminho).read_text(encoding="utf-8") == html
 
 
+@pytest.mark.parametrize("status", ["cancelada", "SITUACAO_SUBSTITUIDA", "substituída"])
+def test_baixar_html_remove_arquivos_da_nota_gerada_apos_mudanca_status(
+    tmp_path, monkeypatch, status
+):
+    cliente = ClienteNfseNacional(
+        usuario="23674714000180",
+        save_path=str(tmp_path),
+    )
+    cliente.define_tipo_consulta("emitidas")
+    chave = "230440022236747140001800000000000630261270000K1DN0"
+    pasta_gerada = tmp_path / "23674714000180" / "emitidas" / "2026" / "12" / "gerada"
+    pasta_gerada.mkdir(parents=True)
+    arquivos_antigos = [
+        pasta_gerada / "htmls" / f"{chave}.html",
+        pasta_gerada / "pdfs" / f"{chave}.pdf",
+    ]
+    for arquivo in arquivos_antigos:
+        arquivo.parent.mkdir(parents=True)
+        arquivo.write_text("antigo", encoding="utf-8")
+    (pasta_gerada / "outra-chave.html").write_text("preservar", encoding="utf-8")
+    (pasta_gerada / f"{chave}[1].html").write_text("preservar", encoding="utf-8")
+    monkeypatch.setattr(
+        cliente.http,
+        "enviar_requisicao",
+        lambda *_args, **_kwargs: FakeResponse(text="<NFS-e />"),
+    )
+
+    caminho = cliente._baixar_arquivo(
+        f"https://exemplo.invalid/{chave}", "xml", status, "01/12/2026"
+    )
+
+    assert all(not arquivo.exists() for arquivo in arquivos_antigos)
+    assert (pasta_gerada / "outra-chave.html").exists()
+    assert (pasta_gerada / f"{chave}[1].html").exists()
+    assert Path(caminho).read_text(encoding="utf-8") == "<NFS-e />"
+    assert f"/{cliente._normalizar_status_nota(status)}/xmls/" in caminho.replace("\\", "/")
+
+
+def test_baixar_html_preserva_arquivo_gerado_quando_status_permanece_gerada(
+    tmp_path,
+):
+    cliente = ClienteNfseNacional(
+        usuario="23674714000180",
+        save_path=str(tmp_path),
+    )
+    chave = "230440022236747140001800000000000630261270000K1DN0"
+    arquivo = tmp_path / "qualquer" / "gerada" / f"{chave}.html"
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_text("antigo", encoding="utf-8")
+
+    removidos = cliente.reconciliar_status_download(chave, "gerada")
+
+    assert removidos == []
+    assert arquivo.read_text(encoding="utf-8") == "antigo"
+
+
 def test_preparar_diretorios_cria_legado(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     cliente = ClienteNfseNacional(usuario="123", senha="456")
