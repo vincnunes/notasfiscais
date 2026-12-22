@@ -1,7 +1,7 @@
 from pathlib import Path
 
-import core.certificado as certificado_module
-from core.certificado import GerenciadorCertificadoA1
+import core.utils.certificado as certificado_module
+from core.utils.certificado import GerenciadorCertificadoA1
 
 
 class FakeCertificado:

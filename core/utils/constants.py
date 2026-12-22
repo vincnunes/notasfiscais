@@ -186,16 +186,58 @@ FIELDS_HTML = [
     {"title":"Evento de Cancelamento de NFS-e","label":"Justificativa","table_field":"motivocancelamento","type":"varchar"}
 ]
 
+HTML_HEAD = """
+    <head>
+        <meta name="viewport" content="width=device-width" />
+        <title>NFS-e | Emissor Nacional</title>
+        <link rel="icon" href="../../../../../img/favicon.ico" sizes="any">
+        <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
+        <link href="../../../../../css/PDtS8QyKLPV_WFB7lNdmPoWCZ7YlRw1fT_kU1nqUfP81.css" rel="stylesheet">
+        <link href="../../../../../css/r3Oy2mATr5fNPFrAwXyrpimbFdOiQI95thFAzt-x_uA1.css" rel="stylesheet">
+
+        <script type="text/javascript">
+            window.UrlBase = "https://www.nfse.gov.br/consultapublica/";
+            window.UrlRest = "https://restnfseprod.srv.cd.serpro";
+        </script>
+
+        <script src="../../../../../js/GbkjYar3JmMIqiJ9pjLxX5XtoaEPte_ZbIFG2t7NW0Q1.js"></script>
+        <script src="../../../../../js/XuZeTG-Ea0QBTOkvxaTAV3wo-T1VP4wO9eoDGL4uH2U1.js"></script>
+        <style>
+            :is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}
+        </style>
+    </head>
 """
-FIELDS_HTML = [
-    "Natureza da Operação": "naturezaoperacao", # 1 - Tributação no Município
-    "Regime Especial de Tributação": "regimeespecialtributacao", # 6 - Sociedade de Profissionais
-    "Optante pelo Simples Nacional": "optantesimplesnacional", # 1 - Sim, 2 - Não
-    "Incentivador Cultural": "incentivadorcultural", # 1 - Sim, 2 - Não
-    "Item da Lista de Serviço": "itemlistaservico", # Se CNAE for 6203100, item é 101; Se CNAE for 6311900, item é 103; Se CNAE for 6201500, item é 104; Se CNAE for 6203100, item é 105; Se CNAE for 6204000, item é 106; Se CNAE for 8599699, item é 802
-    "Código de Tributação do Município": "codigotributacaomunicipio", # Se CNAE for 6203100, codigo de tributação é 620310001; Se CNAE for 6311900, codigo de tributação é 631190003; Se CNAE for 6201500, codigo de tributação é 620150099; Se CNAE for 6203100, codigo de tributação é 620310004; Se CNAE for 6204000, codigo de tributação é 620400001; Se CNAE for 8599699, codigo de tributação é 859969901
-    "Município de Incidência": "municipioprestacaoservico", # 2304400
-]
+
+HTML_HEAD_VIEW = """
+    <head>
+        <meta name="viewport" content="width=device-width">
+        
+        <title>NFS-e | Portal Contribuinte</title>
+        
+        <link rel="icon" href="../../../../../img/favicon.ico" sizes="any">
+
+        <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
+        
+        <link href="../../../../../css/view/pFIejuQkAjItMBe9kttgsOupDt-4ovzYElQSv4EZf-c1.css" rel="stylesheet">
+        <link href="../../../../../css/view/ELSCd1M3wF7qVoekrDgI-eB23LJO1732MHiPFo1jsk81.css" rel="stylesheet">
+
+        <script type="text/javascript">
+            window.UrlBase = "https://www.nfse.gov.br/emissornacional/";
+            window.UrlRest = "https://restnfseprod.srv.cd.serpro";
+            window.sessionStorage.setItem("accessToken", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRobWV0aG9kIjoiU0VOSEEiLCJ1bmlxdWVfbmFtZSI6IiIsImluc2NyaWNhbyI6IjIzNjc0NzE0MDAwMTgwIiwidGlwb19pbnNjcmljYW8iOiJDTlBKIiwibm9tZSI6IiIsInJvbGUiOiJDT05UUklCVUlOVEUiLCJuYmYiOjE3OTQ1NzIxMDcsImV4cCI6MTc5NDY2MjEwNywiaWF0IjoxNzk0NTcyMTA3LCJpc3MiOiJodHRwOi8vd3d3LnNlcnByby5nb3YuYnIifQ.viHaBmxooaGY_lZ4jwSYBG55oe8hbrlwNpRz-nhxtzM");
+            window.sessionTimeout = 1200;
+            window.sessionTimeoutAtivo = null;
+        </script>
+        <script src="../../../../../js/view/XuZeTG-Ea0QBTOkvxaTAV3wo-T1VP4wO9eoDGL4uH2U1.js"></script>
+        <style type="text/css">
+            .dropdown-submenu:hover>.dropdown-menu{display:none}
+        </style>
+        <script src="../../../../../js/view/xNk_rCN1utzxULNvGH9fMciTnQaAAgj9bgp6wNTdbXo1.js"></script>
+
+        <style>
+            :is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}
+        </style>
+    </head>
 """
 
 """

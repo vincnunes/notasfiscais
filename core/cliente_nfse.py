@@ -1,6 +1,5 @@
 import logging
 import re
-import unicodedata
 from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import unquote, urlsplit
@@ -8,12 +7,15 @@ from urllib.parse import unquote, urlsplit
 from bs4 import BeautifulSoup
 from bs4.element import Tag
 
-from core.certificado import GerenciadorCertificadoA1
+from core.utils.certificado import GerenciadorCertificadoA1
 from core.cliente_http import ClienteHttp
-from core.constants import (
+import core.utils.utils as utils
+from core.utils.constants import (
     FIELD_VALUES,
     FIELDS_EMITENTE,
     FIELDS_TOMADOR,
+    HTML_HEAD,
+    HTML_HEAD_VIEW,
     buscar_codigo_ibge_por_nome,
     get_tributation_codes,
 )
@@ -32,61 +34,6 @@ class EndpointsNfse:
     NOTAS_EMITIDAS = f"{BASE_URL}/EmissorNacional/Notas/Emitidas"
     NOTAS_RECEBIDAS = f"{BASE_URL}/EmissorNacional/Notas/Recebidas"
 
-class Configuracoes:
-    HTML_HEAD = """
-        <head>
-            <meta name="viewport" content="width=device-width" />
-            <title>NFS-e | Emissor Nacional</title>
-            <link rel="icon" href="../../../../../img/favicon.ico" sizes="any">
-            <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
-            <link href="../../../../../css/PDtS8QyKLPV_WFB7lNdmPoWCZ7YlRw1fT_kU1nqUfP81.css" rel="stylesheet">
-            <link href="../../../../../css/r3Oy2mATr5fNPFrAwXyrpimbFdOiQI95thFAzt-x_uA1.css" rel="stylesheet">
-
-            <script type="text/javascript">
-                window.UrlBase = "https://www.nfse.gov.br/consultapublica/";
-                window.UrlRest = "https://restnfseprod.srv.cd.serpro";
-            </script>
-
-            <script src="../../../../../js/GbkjYar3JmMIqiJ9pjLxX5XtoaEPte_ZbIFG2t7NW0Q1.js"></script>
-            <script src="../../../../../js/XuZeTG-Ea0QBTOkvxaTAV3wo-T1VP4wO9eoDGL4uH2U1.js"></script>
-            <style>
-                :is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}
-            </style>
-        </head>
-    """
-
-    HTML_HEAD_VIEW = """
-        <head>
-            <meta name="viewport" content="width=device-width">
-            
-            <title>NFS-e | Portal Contribuinte</title>
-            
-            <link rel="icon" href="../../../../../img/favicon.ico" sizes="any">
-
-            <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet">
-            
-            <link href="../../../../../css/view/pFIejuQkAjItMBe9kttgsOupDt-4ovzYElQSv4EZf-c1.css" rel="stylesheet">
-            <link href="../../../../../css/view/ELSCd1M3wF7qVoekrDgI-eB23LJO1732MHiPFo1jsk81.css" rel="stylesheet">
-
-            <script type="text/javascript">
-                window.UrlBase = "https://www.nfse.gov.br/emissornacional/";
-                window.UrlRest = "https://restnfseprod.srv.cd.serpro";
-                window.sessionStorage.setItem("accessToken", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRobWV0aG9kIjoiU0VOSEEiLCJ1bmlxdWVfbmFtZSI6IiIsImluc2NyaWNhbyI6IjIzNjc0NzE0MDAwMTgwIiwidGlwb19pbnNjcmljYW8iOiJDTlBKIiwibm9tZSI6IiIsInJvbGUiOiJDT05UUklCVUlOVEUiLCJuYmYiOjE3OTQ1NzIxMDcsImV4cCI6MTc5NDY2MjEwNywiaWF0IjoxNzk0NTcyMTA3LCJpc3MiOiJodHRwOi8vd3d3LnNlcnByby5nb3YuYnIifQ.viHaBmxooaGY_lZ4jwSYBG55oe8hbrlwNpRz-nhxtzM");
-                window.sessionTimeout = 1200;
-                window.sessionTimeoutAtivo = null;
-            </script>
-            <script src="../../../../../js/view/XuZeTG-Ea0QBTOkvxaTAV3wo-T1VP4wO9eoDGL4uH2U1.js"></script>
-            <style type="text/css">
-                .dropdown-submenu:hover>.dropdown-menu{display:none}
-            </style>
-            <script src="../../../../../js/view/xNk_rCN1utzxULNvGH9fMciTnQaAAgj9bgp6wNTdbXo1.js"></script>
-
-            <style>
-                :is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}
-            </style>
-        </head>
-    """
-
 class FalhaAutenticacaoError(Exception):
     """Exceção levantada quando as credenciais ou certificado são inválidos."""
     pass
@@ -97,6 +44,7 @@ class ClienteNfseNacional:
     Cliente para integração com o portal do Emissor Nacional de NFS-e.
     Utiliza composição com o ClienteHttp para realizar as requisições.
     """
+
 
     def __init__(self,
                  usuario: Optional[str] = None,
@@ -133,28 +81,16 @@ class ClienteNfseNacional:
 
     def _preparar_diretorios(self) -> None:
         """Cria diretórios base legados.
-
         Os downloads usam `save_path` e `path_structure` configurados.
         """
         Path("downloads/xmls").mkdir(parents=True, exist_ok=True)
         Path("downloads/pdfs").mkdir(parents=True, exist_ok=True)
         Path("downloads/htmls").mkdir(parents=True, exist_ok=True)
 
-    @staticmethod
-    def _extrair_chave_nota(url: str) -> str:
-        """Extrai a chave de uma URL de download ou retorna o caminho local."""
-        caminho = unquote(urlsplit(url).path)
-        return Path(caminho).name
-
-    @staticmethod
-    def _normalizar_status_nota(status: Any) -> str:
-        texto = str(status or "").strip().lower().replace("-", "_")
-        texto = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
-        return texto.rsplit("_", 1)[-1]
 
     def reconciliar_status_download(self, chave: str, status: Any) -> list[Path]:
         """Remove arquivos antigos em ``gerada`` quando a nota muda de status."""
-        status_normalizado = self._normalizar_status_nota(status)
+        status_normalizado = utils.normalizar_status_nota(status)
         if status_normalizado not in {"cancelada", "substituida"}:
             return []
 
@@ -221,19 +157,6 @@ class ClienteNfseNacional:
 
                 return True
         return False
-
-
-    def obter_cnpj(self) -> Optional[str]:
-        """Retorna o CNPJ/CPF autenticado, se disponível."""
-        if self._cnpj_usuario:
-            return self._cnpj_usuario
-
-        if self.usuario:
-            apenas_digitos = re.sub(r"\D", "", self.usuario)
-            if len(apenas_digitos) in (11, 14):
-                return apenas_digitos
-
-        return None
 
 
     def autenticar(self, usar_certificado: bool = True) -> bool:
@@ -471,7 +394,7 @@ class ClienteNfseNacional:
         import os
         import tempfile
 
-        cnpj = self.obter_cnpj()
+        cnpj = utils.obter_cnpj(self)
         if not cnpj:
             return {"notas": [], "erro": "CNPJ não disponível."}
 
@@ -648,21 +571,6 @@ class ClienteNfseNacional:
 
             msg_txt = msg_sem_registro.get_text(strip=True) if msg_sem_registro else mensagem
             return {"notas": [], "erro": msg_txt}
-        
-        """
-        if not corpo_tabela:
-            msg_erro_padrao = soup.find("span", {"class": "field-validation-error"})
-            msg_sem_registro = soup.find("span", {"class": "sem-registros"})
-
-            mensagem = "Erro desconhecido ao listar notas."
-            if msg_erro_padrao:
-                mensagem = msg_erro_padrao.get_text(strip=True)
-            elif msg_sem_registro:
-                mensagem = msg_sem_registro.get_text(strip=True)
-
-            msg_txt = msg_sem_registro.get_text(strip=True) if msg_sem_registro else mensagem
-            return {"notas": [], "erro": msg_txt}
-        """
         
         # encontrar a quantidade total de registros consultados através das divs com a classe "paginacao" > "descricao" e pegar o texto da div com a classe "descricao"
         total_registros = None
@@ -854,7 +762,7 @@ class ClienteNfseNacional:
         """Baixa XML/PDF e grava em uma estrutura dinâmica por cliente, tipo, data,
         status e extensão.
         """
-        chave = self._extrair_chave_nota(url)
+        chave = utils.extrair_chave_nota(url)
         self.reconciliar_status_download(chave, status)
         nome_arquivo = f"{chave}.{extensao}"
 
@@ -886,7 +794,7 @@ class ClienteNfseNacional:
             "{CLIENTE}": self.razao_social or self._cnpj_usuario or "CLIENTE_DESCONHECIDO",
             "{CNPJ}": self._cnpj_usuario or "00000000000000",
             "{TIPO}": self._tipo_consulta or "outros",
-            "{STATUS}": self._normalizar_status_nota(status) or "gerada",
+            "{STATUS}": utils.normalizar_status_nota(status) or "gerada",
             "{EXT}": f"{extensao}s"
         }
 
@@ -971,7 +879,7 @@ class ClienteNfseNacional:
                     head_tag = soup.head
                     if head_tag:
                         head_tag.clear()
-                        head_tag.append(BeautifulSoup(Configuracoes.HTML_HEAD_VIEW, "html.parser"))
+                        head_tag.append(BeautifulSoup(HTML_HEAD_VIEW, "html.parser"))
                     # Substituir todos os atributos href="/EmissorNacional/" pelo caminho correto https://www.nfse.gov.br/EmissorNacional/login
                     for a_tag in soup.find_all("a", href=True):
                         if a_tag["href"].startswith("/EmissorNacional/"):
@@ -987,6 +895,7 @@ class ClienteNfseNacional:
                     return str(caminho_html)
             logger.error(f"Erro ao baixar {extensao}: {e}")
             return ""
+
 
     @staticmethod
     def get_image_button_class(soup: BeautifulSoup, titlebutton: str) -> Tag:
@@ -1039,6 +948,8 @@ class ClienteNfseNacional:
             </svg>"""
 
         return svg_tag
+
+
     """
         Informar o nome da tag oculta que será manipulada.
         Os dados de código e descrição serão extraídos do span_text no formato 'código - descrição'.
@@ -1082,30 +993,6 @@ class ClienteNfseNacional:
 
     """
         Método para pegar o valor de uma tag que  contenha um determinado texto.
-        Ex. 1:
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label class="control-label">
-                        <span>Base de cálculo PIS/COFINS</span>
-                    </label>
-                    <div class="input-group">
-                        <span class="input-group-addon">R$</span>
-                        <span class="form-control-static texto numero">0,00</span>
-                    </div>
-                </div>
-            </div>
-        Ex. 2:
-            <div class="col-md-3">
-                <div class="form-group">
-                    <label class="control-label">
-                        <span>PIS - Alíquota</span>
-                    </label>
-                    <div class="input-group">
-                        <span class="form-control-static texto numero">5,00</span>
-                        <span class="input-group-addon">%</span>
-                    </div>
-                </div>
-            </div>
     """
     @staticmethod
     def get_tag_value(
@@ -1120,31 +1007,6 @@ class ClienteNfseNacional:
                 if span:
                     return span.get_text(strip=True)
         return None
-
-    
-    @staticmethod
-    def data_converter(
-        data_emissao: Any
-    ) -> str:
-        # Converte a data de emissão para ano, mês, dia, horra completa e fuso horário ajustando a formatação da string recebida: "dd/mm/yyyy' \r\n            às\r\n            'HH:MM:SS-03:00" para formato utilizável pelo datetime
-        ano, mes, dia, hora_completa, fuso = "0000", "00", "00", "00:00:00", "-03:00"
-        if data_emissao:
-            try:
-                if isinstance(data_emissao, str):
-                    from datetime import datetime
-                    data_emissao = data_emissao.replace(" \r\n            às\r\n            ", " ").strip()
-                    if "T" in data_emissao:
-                        dt = datetime.fromisoformat(data_emissao.replace("Z", "+00:00"))
-                    elif "/" in data_emissao:
-                        dt = datetime.strptime(data_emissao, "%d/%m/%Y %H:%M:%S%z")
-                    ano, mes, dia = f"{dt.year:04d}", f"{dt.month:02d}", f"{dt.day:02d}"
-                    if hasattr(dt, "hour"):
-                        hora_completa = f"{dt.hour:02d}:{dt.minute:02d}:{dt.second:02d}"
-                    if hasattr(dt, "tzinfo") and dt.tzinfo:
-                        fuso = dt.strftime("%z")
-            except Exception as e:
-                logger.error(f"Erro ao converter data de emissão: {e}")
-        return ano + "-" + mes + "-" + dia + " " + hora_completa + fuso
 
 
     @staticmethod
@@ -1169,19 +1031,6 @@ class ClienteNfseNacional:
 
     """
         Método separar dados do endereço em componentes como rua, número, bairro, cidade, estado e CEP.
-        Ex. 1: "AVENIDA MINISTRO JOSE AMERICO , 326 , Bairro PARQUE IRACEMA , CEP 60824245 , Fortaleza/CE"
-        Ex. 2: "SENADOR HELVIDIO NUNES , 263 /TERREO01 , Bairro BOA SORTE , CEP 64607085 , Picos/PI"
-        Utilizar split para separar os componentes do endereço (' , ') para os dados individuais e, se existir, complemento do endereço verificar depois do número (parte[1])
-        se exites o caractere '/'.
-        Bairro é identificado após a palavra "Bairro" no endereço.
-        CEP é identificado após a palavra "CEP" no endereço.
-        Cidade e estado são identificados após a última vírgula no endereço, no formato "Cidade/Estado".
-        Retorna um dicionário com os componentes do endereço: logradouro, número, complemento, bairro, cidade, estado e CEP.
-        resultado:
-        {
-            ["logradouro": "AVENIDA MINISTRO JOSE AMERICO", "número": "326", "complemento": "", "bairro": "PARQUE IRACEMA", "cidade": "Fortaleza", "estado": "CE", "CEP": "60824245"],
-            ["logradouro": "SENADOR HELVIDIO NUNES", "número": "263", "complemento": "TERREO01", "bairro": "BOA SORTE", "cidade": "Picos", "estado": "PI", "CEP": "64607085"],
-        }
     """
     @staticmethod
     def separar_endereco(endereco: str, tipo: str) -> dict[str, str]:
@@ -1265,7 +1114,7 @@ class ClienteNfseNacional:
         """Baixa o XML de uma nota e salva no disco usando a estrutura configurada."""
         try:
             if self.caminho_pfx and self.senha_pfx:
-                chave_nota = self._extrair_chave_nota(url)
+                chave_nota = utils.extrair_chave_nota(url)
                 self.reconciliar_status_download(chave_nota, status)
                 nome_arquivo = f"{chave_nota}.html"
                 
@@ -1297,7 +1146,7 @@ class ClienteNfseNacional:
                     "{CLIENTE}": self.razao_social or self._cnpj_usuario or "CLIENTE_DESCONHECIDO",
                     "{CNPJ}": self._cnpj_usuario or "00000000000000",
                     "{TIPO}": self._tipo_consulta or "outros",
-                    "{STATUS}": self._normalizar_status_nota(status) or "gerada",
+                    "{STATUS}": utils.normalizar_status_nota(status) or "gerada",
                     "{EXT}": "htmls"
                 }
 
@@ -1335,7 +1184,7 @@ class ClienteNfseNacional:
                         head_tag = soup.head
                         if head_tag:
                             head_tag.clear()
-                            head_tag.append(BeautifulSoup(Configuracoes.HTML_HEAD_VIEW, "html.parser"))
+                            head_tag.append(BeautifulSoup(HTML_HEAD_VIEW, "html.parser"))
                         # Substituir todos os atributos href="/EmissorNacional/" pelo caminho correto https://www.nfse.gov.br/EmissorNacional/login
                         for a_tag in soup.find_all("a", href=True):
                             if a_tag["href"].startswith("/EmissorNacional/"):
@@ -1381,7 +1230,7 @@ class ClienteNfseNacional:
 
                         identificacao_nfe = soup.find("h3", string="Informações da NFS-e")
                         if identificacao_nfe:
-                            datageracao = self.data_converter(identificacao_nfe.find_next("label", string="Data de geração").find_next("span", class_="form-control-static texto").get_text(strip=True))
+                            datageracao = utils.data_converter(identificacao_nfe.find_next("label", string="Data de geração").find_next("span", class_="form-control-static texto").get_text(strip=True))
                             identificacao_nfe.find_next("label", string="Data de geração").find_next("span", class_="form-control-static texto").string = datageracao
                             identificacao_nfe.find_next("label", string="Número").string = "Número da Nota"
                             self.add_tag_codigo_descricao(
@@ -1399,8 +1248,8 @@ class ClienteNfseNacional:
 
                         identificacao_clm = soup.find("div", class_="pnlSujeito semi-aberto sujeito").find_next("h3", class_="panel-title") if soup.find("div", class_="pnlSujeito semi-aberto sujeito") else None               
                         if identificacao_clm is not None and "Cancelamento" in identificacao_clm.get_text(strip=True):
-                            identificacao_clm.find_next("label", string="Data do Evento").find_next("span", class_="form-control-static texto").string = self.data_converter(identificacao_clm.find_next("label", string="Data do Evento").find_next("span", class_="form-control-static texto").get_text(strip=True))
-                            identificacao_clm.find_next("label", string="Data do registro do Evento").find_next("span", class_="form-control-static texto").string = self.data_converter(identificacao_clm.find_next("label", string="Data do registro do Evento").find_next("span", class_="form-control-static texto").get_text(strip=True))
+                            identificacao_clm.find_next("label", string="Data do Evento").find_next("span", class_="form-control-static texto").string = utils.data_converter(identificacao_clm.find_next("label", string="Data do Evento").find_next("span", class_="form-control-static texto").get_text(strip=True))
+                            identificacao_clm.find_next("label", string="Data do registro do Evento").find_next("span", class_="form-control-static texto").string = utils.data_converter(identificacao_clm.find_next("label", string="Data do registro do Evento").find_next("span", class_="form-control-static texto").get_text(strip=True))
                             self.add_tag_codigo_descricao(
                                 soup, "JUSTIFICATIVA", identificacao_clm.find_next("label", string="Código da Justificativa"), identificacao_clm.find_next("label", string="Código da Justificativa")
                             )
@@ -1409,7 +1258,7 @@ class ClienteNfseNacional:
                         dataemissao_label = None
                         if identificacao_dps:
                             identificacao_dps.find_next("label", string="Número").string = "Número da DPS"
-                            identificacao_dps.find_next("label", string="Data de emissão").find_next("span", class_="form-control-static texto").string = self.data_converter(identificacao_dps.find_next("label", string="Data de emissão").find_next("span", class_="form-control-static texto").get_text(strip=True))
+                            identificacao_dps.find_next("label", string="Data de emissão").find_next("span", class_="form-control-static texto").string = utils.data_converter(identificacao_dps.find_next("label", string="Data de emissão").find_next("span", class_="form-control-static texto").get_text(strip=True))
                             serie_label = identificacao_dps.find_next("label", string="Série")
                             if serie_label:
                                 self.add_tag(
@@ -1694,7 +1543,7 @@ class ClienteNfseNacional:
             chave = url.split("/")[-1]
             logger.info(f"Recuperando XML via ADN para chave: {chave}")
 
-            cnpj = self.obter_cnpj()
+            cnpj = utils.obter_cnpj(self)
             nsu = 0
             paginas = 0
             while paginas < 5:
@@ -1733,7 +1582,7 @@ class ClienteNfseNacional:
 
     def baixar_pdf(self, url: str, status: str, data_emissao: Any = None) -> str:
         """Baixa o PDF de uma nota e salva no disco usando a estrutura configurada."""
-        chave = self._extrair_chave_nota(url)
+        chave = utils.extrair_chave_nota(url)
         self.reconciliar_status_download(chave, status)
         nome_arquivo = f"{chave}.pdf"
 
@@ -1763,7 +1612,7 @@ class ClienteNfseNacional:
             "{CLIENTE}": self.razao_social or self._cnpj_usuario or "CLIENTE_DESCONHECIDO",
             "{CNPJ}": self._cnpj_usuario or "00000000000000",
             "{TIPO}": self._tipo_consulta or "outros",
-            "{STATUS}": self._normalizar_status_nota(status) or "gerada",
+            "{STATUS}": utils.normalizar_status_nota(status) or "gerada",
             "{EXT}": "pdfs"
         }
 

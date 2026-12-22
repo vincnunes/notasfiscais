@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from core.html_parser import extrair_campos_html
+from core.utils.html_parser import extrair_campos_html
 from core.importacao_nfse import (
     comparar_campos_html,
     extrair_campos_tabela,

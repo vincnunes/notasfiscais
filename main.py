@@ -7,7 +7,7 @@ import os
 from dotenv import load_dotenv
 
 from core.cliente_nfse import ClienteNfseNacional
-from core.criptografia_env import obter_variavel_protegida
+from core.utils.criptografia_env import obter_variavel_protegida
 
 # Carrega as variáveis de ambiente do arquivo .env
 load_dotenv()

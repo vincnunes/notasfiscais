@@ -4,7 +4,7 @@ from cryptography.fernet import Fernet
 from dotenv import dotenv_values
 
 from core import notafiscal_postgres
-from core.criptografia_env import (
+from core.utils.criptografia_env import (
     PREFIXO_CRIPTOGRAFADO,
     criptografar_arquivo_env,
     criptografar_valor,

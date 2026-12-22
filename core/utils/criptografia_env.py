@@ -12,10 +12,10 @@ from cryptography.fernet import Fernet, InvalidToken
 from dotenv import dotenv_values, load_dotenv, set_key
 
 if __package__:
-    from core.constants import RAIZ_PROJETO
+    from core.utils.constants import RAIZ_PROJETO
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from constants import RAIZ_PROJETO
+    from utils.constants import RAIZ_PROJETO
 
 PREFIXO_CRIPTOGRAFADO = "enc:"
 VARIAVEL_CHAVE = "NFSE_ENCRYPTION_KEY"

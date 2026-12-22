@@ -12,14 +12,14 @@ from typing import TYPE_CHECKING
 from psycopg import connect, sql
 
 if TYPE_CHECKING:
-    from core.html_parser import CampoHtml
+    from core.utils.html_parser import CampoHtml
 
 if __package__:
-    from core.constants import RAIZ_PROJETO
-    from core.criptografia_env import obter_variavel_protegida
+    from core.utils.constants import RAIZ_PROJETO
+    from core.utils.criptografia_env import obter_variavel_protegida
 
     ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas"
-    from core.html_parser import extrair_campos_html
+    from core.utils.html_parser import extrair_campos_html
     from core.importacao_nfse import (
         HTMLS_PADRAO,
         ValorTipado,
@@ -29,11 +29,11 @@ if __package__:
     )
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from constants import RAIZ_PROJETO
-    from criptografia_env import obter_variavel_protegida
+    from utils.constants import RAIZ_PROJETO
+    from utils.criptografia_env import obter_variavel_protegida
 
     ARQUIVOS_HTML_PADRAO = RAIZ_PROJETO / "downloads" / "23674714000180" / "emitidas"
-    from html_parser import extrair_campos_html
+    from utils.html_parser import extrair_campos_html
     from importacao_nfse import (
         HTMLS_PADRAO,
         ValorTipado,

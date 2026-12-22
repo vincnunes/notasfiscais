@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Any, Mapping, TypedDict
 
 if __package__:
-    from core.constants import FIELDS_HTML
-    from core.html_parser import CampoHtml, extrair_campos_html
+    from core.utils.constants import FIELDS_HTML
+    from core.utils.html_parser import CampoHtml, extrair_campos_html
 else:
-    from constants import FIELDS_HTML
-    from html_parser import CampoHtml, extrair_campos_html
+    from utils.constants import FIELDS_HTML
+    from utils.html_parser import CampoHtml, extrair_campos_html
 
 RAIZ_PROJETO = Path(__file__).resolve().parents[1]
 HTMLS_PADRAO = (
