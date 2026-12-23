@@ -6,6 +6,7 @@ import os
 
 from dotenv import load_dotenv
 
+import core.utils.utils as utils
 from core.cliente_nfse import ClienteNfseNacional
 from core.utils.criptografia_env import obter_variavel_protegida
 
@@ -41,7 +42,7 @@ def main():
         cliente.autenticar(usar_certificado=False)
 
         # Exibe o CNPJ autenticado
-        cnpj = cliente.obter_cnpj() or "CNPJ_DESCONHECIDO"
+        cnpj = utils.obter_cnpj(username) or "CNPJ_DESCONHECIDO"
         print(f"CNPJ autenticado: {cnpj}")
         print(f"Downloads serão salvos em: downloads/{cnpj}/")
 

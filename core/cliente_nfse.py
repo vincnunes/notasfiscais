@@ -10,6 +10,7 @@ from bs4.element import Tag
 from core.utils.certificado import GerenciadorCertificadoA1
 from core.cliente_http import ClienteHttp
 import core.utils.utils as utils
+import core.utils.html_utils as html_utils
 from core.utils.constants import (
     FIELD_VALUES,
     FIELDS_EMITENTE,
@@ -53,7 +54,8 @@ class ClienteNfseNacional:
                  senha_pfx: Optional[str] = None,
                  save_path: Optional[str] = None,
                  path_structure: Optional[str] = None,
-                 razao_social: Optional[str] = None) -> None:
+                 razao_social: Optional[str] = None,
+                 cnpj_usuario: Optional[str] = None) -> None:
         """
         Inicializa o cliente da NFS-e.
 
@@ -76,7 +78,12 @@ class ClienteNfseNacional:
         self.razao_social = razao_social
         self._token_csrf: Optional[str] = None
         self._tipo_consulta: Optional[str] = None
-        self._cnpj_usuario: Optional[str] = usuario or None
+        self._cnpj_usuario: Optional[str] = cnpj_usuario or usuario or None
+
+    
+    def obter_cnpj(self) -> Optional[str]:
+        """Retorna o CNPJ do usuário, se disponível."""
+        return utils.obter_cnpj(self.usuario, self._cnpj_usuario)
 
 
     def _preparar_diretorios(self) -> None:
@@ -897,219 +904,6 @@ class ClienteNfseNacional:
             return ""
 
 
-    @staticmethod
-    def get_image_button_class(soup: BeautifulSoup, titlebutton: str) -> Tag:
-        svg_tag = soup.new_tag("svg")
-        svg_tag["viewBox"] = "0 0 24 24"
-        svg_tag["fill"] = "none"
-        svg_tag["stroke"] = "currentColor"
-        svg_tag["stroke-linecap"] = "round"
-        svg_tag["stroke-linejoin"] = "round"
-        if titlebutton == "Substituída":
-            line_tag = soup.new_tag("line")
-            line_tag["x1"] = "18"
-            line_tag["y1"] = "6"
-            line_tag["x2"] = "6"
-            line_tag["y2"] = "18"
-            svg_tag.append(line_tag)
-            
-            line_tag["x1"] = "6"
-            line_tag["y1"] = "6"
-            line_tag["x2"] = "18"
-            line_tag["y2"] = "18"
-            svg_tag.append(line_tag)
-            """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>"""
-        elif titlebutton == "Cancelada":
-            poly_tag = soup.new_tag("polyline")
-            poly_tag["points"] = "17 1 21 5 17 9"
-            svg_tag.append(poly_tag)
-            path_tag = soup.new_tag("path")
-            path_tag["d"] = "M3 11V9a4 4 0 0 1 4-4h14"
-            svg_tag.append(path_tag)
-            poly_tag["points"] = "7 23 3 19 7 15"
-            svg_tag.append(poly_tag)
-            path_tag["d"] = "M21 13v2a4 4 0 0 1-4 4H3"
-            svg_tag.append(path_tag)
-            """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="17 1 21 5 17 9"></polyline>
-                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-                <polyline points="7 23 3 19 7 15"></polyline>
-                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-            </svg>"""            
-        else:
-            poly_tag = soup.new_tag("polyline")
-            poly_tag["points"] = "20 6 9 17 4 12"
-            svg_tag.append(poly_tag)
-            """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>"""
-
-        return svg_tag
-
-
-    """
-        Informar o nome da tag oculta que será manipulada.
-        Os dados de código e descrição serão extraídos do span_text no formato 'código - descrição'.
-    """
-    @staticmethod
-    def add_tag_codigo_descricao(soup: BeautifulSoup, label_text: str, span_text: str, tag_after: Optional[Tag]
-    ) -> BeautifulSoup:
-        """Separa o código e a descrição de um valor no formato 'código - descrição'."""
-        partes = tag_after.find_next("span", class_="form-control-static texto").get_text(strip=True).split(" - ", 1)
-        if len(partes) < 2:
-            if "Não informado" in partes[0]:
-                partes.insert(0, "99")
-                partes.append("Outras Operações")
-        if tag_after:
-            # Criar elementos HTML para o código
-            codigo_label = soup.new_tag("label")
-            codigo_label["style"] = "display:none"
-            codigo_span = soup.new_tag("span")
-            codigo_span.string = "Código " + label_text
-            codigo_valor_span = soup.new_tag("span")
-            codigo_valor_span["style"] = "display:none"
-            codigo_valor_span.string = partes[0] if partes else ""
-            codigo_label.append(codigo_span)
-
-            # Criar elementos HTML para a descrição
-            descricao_label = soup.new_tag("label")
-            descricao_label["style"] = "display:none"
-            descricao_span = soup.new_tag("span")
-            descricao_span.string = "Descrição " + label_text
-            descricao_valor_span = soup.new_tag("span")
-            descricao_valor_span["style"] = "display:none"
-            descricao_valor_span.string = partes[1] if len(partes) > 1 else ""
-            descricao_label.append(descricao_span)
-
-            tag_after.insert_before(codigo_label)
-            tag_after.insert_before(codigo_valor_span)
-            tag_after.insert_before(descricao_label)
-            tag_after.insert_before(descricao_valor_span)
-        return soup
-
-
-    """
-        Método para pegar o valor de uma tag que  contenha um determinado texto.
-    """
-    @staticmethod
-    def get_tag_value(
-        soup: BeautifulSoup, label_text: str
-    ) -> Optional[str]:
-        """Retorna o valor de uma tag que contenha o texto especificado."""
-        label = soup.find("label", string=lambda text: text and label_text in text)
-        if label:
-            input_group = label.find_next("div", class_="input-group")
-            if input_group:
-                span = input_group.find("span", class_="form-control-static texto numero")
-                if span:
-                    return span.get_text(strip=True)
-        return None
-
-
-    @staticmethod
-    def add_tag(
-        soup: BeautifulSoup, label_text: str, span_text: str, tag_after: Optional[Tag]
-    ) -> BeautifulSoup:
-        """Insere um par label/span antes da tag indicada."""
-        if tag_after:
-            chave_label = soup.new_tag("label")
-            chave_label["class"] = "control-label"
-            label_span = soup.new_tag("span")
-            label_span.string = label_text
-            chave_span = soup.new_tag("span")
-            chave_span["class"] = "form-control-static texto"
-            chave_span.string = span_text
-            chave_label.append(label_span)
-
-            tag_after.insert_before(chave_label)
-            tag_after.insert_before(chave_span)
-        return soup
-
-
-    """
-        Método separar dados do endereço em componentes como rua, número, bairro, cidade, estado e CEP.
-    """
-    @staticmethod
-    def separar_endereco(endereco: str, tipo: str) -> dict[str, str]:
-        partes = endereco.split(",")
-        logradouro = partes[0].strip()
-        numero_complemento = partes[1].strip()
-        if "/" in numero_complemento:
-            numero, complemento = numero_complemento.split("/", 1)
-        else:
-            numero = numero_complemento
-            complemento = ""
-        bairro = ""
-        cep = ""
-        cidade = ""
-        codigo_cidade = ""
-        estado = ""
-        for parte in partes[2:]:
-            if parte.strip().startswith("Bairro"):
-                bairro = parte.replace("Bairro", "").strip()
-            elif parte.replace("\r\n", "").strip().startswith("CEP"):
-                cep = parte.strip().replace("CEP", "").strip()
-            elif "/" in parte:
-                cidade, estado = parte.replace("\r\n", "").strip().split("/", 1)
-                codigo_cidade = buscar_codigo_ibge_por_nome(cidade)
-        return {
-            "LOGRADOURO_" + tipo: logradouro,
-            "NUMERO_" + tipo: numero,
-            "COMPLEMENTO_" + tipo: complemento,
-            "BAIRRO_" + tipo: bairro,
-            "CIDADE_" + tipo: cidade,
-            "CODIGO_CIDADE_" + tipo: codigo_cidade,
-            "ESTADO_" + tipo: estado,
-            "CEP_" + tipo: cep,
-        }
-
-
-    @staticmethod
-    def add_hidden_tag(
-        soup: BeautifulSoup, label_text: str, span_text: str, tag_after: Optional[Tag]
-    ) -> BeautifulSoup:
-        """Insere um par label/span antes da tag indicada."""
-        if tag_after:
-            chave_label = soup.new_tag("label")
-            chave_label["style"] = "display:none"
-            label_span = soup.new_tag("span")
-            label_span.string = label_text
-            chave_span = soup.new_tag("span")
-            chave_span["style"] = "display:none"
-            chave_span.string = span_text
-            chave_label.append(label_span)
-
-            tag_after.insert_before(chave_label)
-            tag_after.insert_before(chave_span)
-        return soup
-
-    """
-        Método para informar uma lista de labels que deverão ser convertidos em tags ocultas com o valor correspondente,
-        utilizando o método add_hidden_tag(
-            soup: BeautifulSoup, label_text: str, span_text: str, tag_after: Optional[Tag]
-        ) -> BeautifulSoup já implementado.
-    """
-    @staticmethod
-    def convert_labels_to_hidden_tags(
-        self, soup: BeautifulSoup, labels: dict[str,str]
-    ) -> BeautifulSoup:
-        """Converte uma lista de labels em tags ocultas com o valor correspondente."""
-        for label_text, new_text in labels.items():
-            label = soup.find("label", string=lambda text: text and label_text in text)
-            if label:
-                input_group = label.find_next("div", class_="input-group")
-                if input_group:
-                    span = input_group.find("span", class_="form-control-static texto numero")
-                    if span:
-                        soup = self.add_hidden_tag(soup, new_text, span.get_text(strip=True), label)
-            elif "ISSQN (Retido)" in label_text:
-                soup = self.add_hidden_tag(soup, new_text, "0,0", soup.find("label", string=lambda text: text and "Valor do ISSQN" in text))
-        return soup
-
-
     def baixar_html(self, url: str, status: str, data_emissao: Any = None, competencia: Any = None) -> str:
         """Baixa o XML de uma nota e salva no disco usando a estrutura configurada."""
         try:
@@ -1223,7 +1017,7 @@ class ClienteNfseNacional:
                                 li_tag = soup.new_tag("li")
                                 span_tag = soup.new_tag("span")
                                 span_tag["class"] = class_button
-                                span_tag.append(self.get_image_button_class(soup, titlebutton))
+                                span_tag.append(html_utils.get_image_button_class(soup, titlebutton))
                                 li_tag.append(span_tag)
                                 span_tag.string = titlebutton
                                 ancester.append(li_tag)
@@ -1233,16 +1027,16 @@ class ClienteNfseNacional:
                             datageracao = utils.data_converter(identificacao_nfe.find_next("label", string="Data de geração").find_next("span", class_="form-control-static texto").get_text(strip=True))
                             identificacao_nfe.find_next("label", string="Data de geração").find_next("span", class_="form-control-static texto").string = datageracao
                             identificacao_nfe.find_next("label", string="Número").string = "Número da Nota"
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "SITUACAO", identificacao_nfe.find_next("label", string="Situação"), identificacao_nfe.find_next("label", string="Situação")
                             )
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "EMITENTE", identificacao_nfe.find_next("label", string="Emitente"), identificacao_nfe.find_next("label", string="Emitente")
                             )
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "FINALIDADE", identificacao_nfe.find_next("label", string="Finalidade"), identificacao_nfe.find_next("label", string="Finalidade")
                             )
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "AMBIENTE_GERADOR", identificacao_nfe.find_next("label", string="Ambiente Gerador"), identificacao_nfe.find_next("label", string="Ambiente Gerador")
                             )
 
@@ -1250,7 +1044,7 @@ class ClienteNfseNacional:
                         if identificacao_clm is not None and "Cancelamento" in identificacao_clm.get_text(strip=True):
                             identificacao_clm.find_next("label", string="Data do Evento").find_next("span", class_="form-control-static texto").string = utils.data_converter(identificacao_clm.find_next("label", string="Data do Evento").find_next("span", class_="form-control-static texto").get_text(strip=True))
                             identificacao_clm.find_next("label", string="Data do registro do Evento").find_next("span", class_="form-control-static texto").string = utils.data_converter(identificacao_clm.find_next("label", string="Data do registro do Evento").find_next("span", class_="form-control-static texto").get_text(strip=True))
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "JUSTIFICATIVA", identificacao_clm.find_next("label", string="Código da Justificativa"), identificacao_clm.find_next("label", string="Código da Justificativa")
                             )
                         
@@ -1261,7 +1055,7 @@ class ClienteNfseNacional:
                             identificacao_dps.find_next("label", string="Data de emissão").find_next("span", class_="form-control-static texto").string = utils.data_converter(identificacao_dps.find_next("label", string="Data de emissão").find_next("span", class_="form-control-static texto").get_text(strip=True))
                             serie_label = identificacao_dps.find_next("label", string="Série")
                             if serie_label:
-                                self.add_tag(
+                                html_utils.add_tag(
                                     soup, "Código de Verificação", chave_nota, serie_label
                                 )
 
@@ -1269,22 +1063,22 @@ class ClienteNfseNacional:
                             # pegar a tag span correspondente a tag label da data de emissão 
                             if dataemissao_label:
                                 compet = competencia[3:7] + "-" + competencia[:2] + "-01 00:00:00-0300"
-                                self.add_tag(
+                                html_utils.add_tag(
                                     soup, "COMPETENCIA", compet, dataemissao_label
                                 )
-                            self.add_hidden_tag(
+                            html_utils.add_hidden_tag(
                                 soup, "NATUREZA_OPERACAO", "1", dataemissao_label
                             )
-                            self.add_hidden_tag(
+                            html_utils.add_hidden_tag(
                                 soup, "OPTANTE_SIMPLES_NACIONAL", "1", dataemissao_label
                             )
-                            self.add_hidden_tag(
+                            html_utils.add_hidden_tag(
                                 soup, "INCENTIVADOR_CULTURAL", "2", dataemissao_label
                             )
-                            self.add_hidden_tag(
+                            html_utils.add_hidden_tag(
                                 soup, "VALOR_CREDITO", "0", dataemissao_label
                             )
-                            self.add_hidden_tag(
+                            html_utils.add_hidden_tag(
                                 soup, "IND_DEST", "0", dataemissao_label
                             )
                             
@@ -1297,15 +1091,15 @@ class ClienteNfseNacional:
                                 tag.find_next("span", class_="form-control-static texto").string = "455319"
                             if "Regime" in field:
                                 tag.find_next("span", class_="form-control-static texto").string = "6 - Sociedade de Profissionais"
-                                self.add_tag_codigo_descricao(
+                                html_utils.add_tag_codigo_descricao(
                                     soup, "REGIME_ESPECIAL_TRIBUTACAO", tag.get_text(strip=True), tag
                                 )
                             
                             if "Endereço" in field:
                                 endereco = identificacao_emitente.find_next("label", string="Endereço - EMITENTE").find_next("span", class_="form-control-static texto").get_text(strip=True)
-                                endereco_dict = self.separar_endereco(endereco, "EMITENTE")
+                                endereco_dict = utils.separar_endereco(endereco, "EMITENTE")
                                 for key, value in endereco_dict.items():
-                                    self.add_hidden_tag(
+                                    html_utils.add_hidden_tag(
                                         soup, key, value, identificacao_emitente
                                     )
 
@@ -1323,134 +1117,24 @@ class ClienteNfseNacional:
                                 if "Endereço" in field:
                                     if tag:
                                         endereco = identificacao_tomador.find_next("label", string="Endereço - TOMADOR").find_next("span", class_="form-control-static texto").get_text(strip=True)
-                                        endereco_dict = self.separar_endereco(endereco, "TOMADOR")
+                                        endereco_dict = utils.separar_endereco(endereco, "TOMADOR")
                                         for key, value in endereco_dict.items():
-                                            self.add_hidden_tag(
+                                            html_utils.add_hidden_tag(
                                                 soup, key, value, identificacao_tomador
                                             )
                         else:
-                            # Painel do Tomador/Adquirente
-                            div_panel = soup.new_tag("div")
-                            div_panel["class"] = "panel panel-default panelExterno"
-                            
-                            # Título do painel do Tomador/Adquirente
-                            h3_tag = soup.new_tag("h3")
-                            h3_tag.string = "Tomador/Adquirente"
-                            div_panel.append(h3_tag)
-                            
-                            # Detalhes do Tomador/Adquirente
-                            div_body = soup.new_tag("div")
-                            div_body["class"] = "panel-body"
-                            
-                            # Linha 1 do Tomador/Adquirente
-                            div_row1 = soup.new_tag("div")
-                            div_row1["class"] = "row"
-                            
-                            # Coluna do Tomador/Adquirente - CNPJ/CPF
-                            div_col1 = soup.new_tag("div")
-                            div_col1["class"] = "col-md-6"
-                            div_form_group1 = soup.new_tag("div")
-                            div_form_group1["class"] = "form-group"
-                            label_tag1 = soup.new_tag("label")
-                            label_tag1["class"] = "control-label"
-                            label_tag1.string = "CNPJ/CPF - TOMADOR"
-                            span_tag1 = soup.new_tag("span")
-                            span_tag1["class"] = "form-control-static texto"
-                            span_tag1.string = ""
-                            div_form_group1.append(label_tag1)
-                            div_form_group1.append(span_tag1)
-                            div_col1.append(div_form_group1)
-                            div_row1.append(div_col1)
-                            
-                            # Coluna do Tomador/Adquirente - Inscricao Municipal
-                            div_col2 = soup.new_tag("div")
-                            div_col2["class"] = "col-md-6"
-                            div_form_group2 = soup.new_tag("div")
-                            div_form_group2["class"] = "form-group"
-                            label_tag2 = soup.new_tag("label")
-                            label_tag2["class"] = "control-label"
-                            label_tag2.string = "Inscrição Municipal - TOMADOR"
-                            span_tag2 = soup.new_tag("span")
-                            span_tag2["class"] = "form-control-static texto"
-                            span_tag2.string = ""
-                            div_form_group2.append(label_tag2)
-                            div_form_group2.append(span_tag2)
-                            div_col2.append(div_form_group2)
-                            div_row1.append(div_col2)
-
-                            # Linha 2 do Tomador/Adquirente
-                            div_row2 = soup.new_tag("div")
-                            div_row2["class"] = "row"
-                            
-                            # Coluna do Tomador/Adquirente - Razão Social
-                            div_col1 = soup.new_tag("div")
-                            div_col1["class"] = "col-md-12"
-                            div_form_group1 = soup.new_tag("div")
-                            div_form_group1["class"] = "form-group"
-                            label_tag1 = soup.new_tag("label")
-                            label_tag1["class"] = "control-label"
-                            label_tag1.string = "Razão Social - TOMADOR"
-                            span_tag1 = soup.new_tag("span")
-                            span_tag1["class"] = "form-control-static texto"
-                            span_tag1.string = "CLIENTES DIVERSOS"
-                            div_form_group1.append(label_tag1)
-                            div_form_group1.append(span_tag1)
-                            div_col1.append(div_form_group1)
-                            div_row2.append(div_col1)
-
-                            # Linha 3 do Tomador/Adquirente
-                            div_row3 = soup.new_tag("div")
-                            div_row3["class"] = "row"
-                            
-                            # Coluna do Tomador/Adquirente - Telefone
-                            div_col1 = soup.new_tag("div")
-                            div_col1["class"] = "col-md-6"
-                            div_form_group1 = soup.new_tag("div")
-                            div_form_group1["class"] = "form-group"
-                            label_tag1 = soup.new_tag("label")
-                            label_tag1["class"] = "control-label"
-                            label_tag1.string = "Telefone - TOMADOR"
-                            span_tag1 = soup.new_tag("span")
-                            span_tag1["class"] = "form-control-static texto"
-                            span_tag1.string = ""
-                            div_form_group1.append(label_tag1)
-                            div_form_group1.append(span_tag1)
-                            div_col1.append(div_form_group1)
-                            div_row3.append(div_col1)
-                            
-                            # Coluna do Tomador/Adquirente - Email
-                            div_col2 = soup.new_tag("div")
-                            div_col2["class"] = "col-md-6"
-                            div_form_group2 = soup.new_tag("div")
-                            div_form_group2["class"] = "form-group"
-                            label_tag2 = soup.new_tag("label")
-                            label_tag2["class"] = "control-label"
-                            label_tag2.string = "Email - TOMADOR"
-                            span_tag2 = soup.new_tag("span")
-                            span_tag2["class"] = "form-control-static texto"
-                            span_tag2.string = ""
-                            div_form_group2.append(label_tag2)
-                            div_form_group2.append(span_tag2)
-                            div_col2.append(div_form_group2)
-                            div_row3.append(div_col2)
-
-                            div_body.append(div_row1)
-                            div_body.append(div_row2)
-                            div_body.append(div_row3)
-                            div_panel.append(div_body)
-
-                            previous_panel = identificacao_emitente.find_previous("div", class_="panel panel-default panelExterno")
-                            previous_panel.insert_after(div_panel)
-
+                            html_utils.add_endereco_tag(
+                                soup, identificacao_emitente.find_previous("div", class_="panel panel-default panelExterno")
+                            )
 
                         identificacao_tributomunicipal = soup.find("h3", string="ISSQN")
                         if identificacao_tributomunicipal:
                             tributavel_label = identificacao_tributomunicipal.find_next("label", string="Tributação do ISSQN")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "TRIBUTAVEL", tributavel_label.get_text(strip=True), tributavel_label
                             )
                             retencao_label = identificacao_tributomunicipal.find_next("label", string="Retenção")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "RETENCAO", retencao_label.get_text(strip=True), retencao_label
                             )
 
@@ -1460,18 +1144,18 @@ class ClienteNfseNacional:
                         nbs = None
                         if identificacao_srv:
                             codigotributonacional_label = identificacao_srv.find_next("label", string="Código de Tributação Nacional")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "CTN", codigotributonacional_label.get_text(strip=True), codigotributonacional_label
                             )
                             ctn = codigotributonacional_label.find_next("span", class_="form-control-static texto").get_text(strip=True).split(" - ")[0]
                             
                             codigotributomunicipal_label = identificacao_srv.find_next("label", string="Código de Tributação Municipal")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "CTM", codigotributomunicipal_label.get_text(strip=True), codigotributomunicipal_label
                             )
 
                             item_nbs_label = identificacao_srv.find_next("label", string="Item da NBS correspondente ao serviço prestado")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "NBS", item_nbs_label.get_text(strip=True), item_nbs_label
                             )
                             nbs = item_nbs_label.find_next("span", class_="form-control-static texto").get_text(strip=True).split(" - ")[0]
@@ -1479,47 +1163,47 @@ class ClienteNfseNacional:
                         identificacao_ibscbs = soup.find("h3", string="IBS/CBS")
                         if identificacao_ibscbs:
                             codigosituacaotributo_label = identificacao_ibscbs.find_next("label", string="Código de Situação Tributária")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "CST", codigosituacaotributo_label.get_text(strip=True), codigosituacaotributo_label
                             )
 
                             codigoclassiftributo_label = identificacao_ibscbs.find_next("label", string="Código de Classificação Tributária")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "CCT", codigoclassiftributo_label.get_text(strip=True), codigoclassiftributo_label
                             )
 
                             codigoindicoperacao = identificacao_ibscbs.find_next("label", string="Código indicador da operação")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "CIOP", codigoindicoperacao.get_text(strip=True), codigoindicoperacao
                             )
 
                             tipooperacao = identificacao_ibscbs.find_next("label", string="Tipo de Operação")
                             if tipooperacao:
-                                self.add_tag_codigo_descricao(
+                                html_utils.add_tag_codigo_descricao(
                                     soup, "TP", tipooperacao.get_text(strip=True), tipooperacao
                                 )
 
                         identificacao_tributofederal = soup.find("h3", string="Outros Tributos")
                         if identificacao_tributofederal:
                             situacaopiscofins_label = identificacao_tributofederal.find_next("label", string="Situação tributária do PIS/COFINS")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "PIS", situacaopiscofins_label.get_text(strip=True), situacaopiscofins_label
                             )
                             descricaocontribuicoes_label = identificacao_tributofederal.find_next("label", string="Descrição Contribuições Sociais - Retidas")
-                            self.add_tag_codigo_descricao(
+                            html_utils.add_tag_codigo_descricao(
                                 soup, "DESCRICAO_CONTRIBUICOES", descricaocontribuicoes_label.get_text(strip=True), descricaocontribuicoes_label
                             )
 
-                        self.convert_labels_to_hidden_tags(self, soup, FIELD_VALUES)
+                        html_utils.convert_labels_to_hidden_tags(soup, FIELD_VALUES)
 
                         item_lista_servico = get_tributation_codes(ctn, nbs)
-                        self.add_hidden_tag(
+                        html_utils.add_hidden_tag(
                             soup, "ITEM_LISTA_SERVICO", item_lista_servico[0]["ITEM_LISTA_SERVICO"], dataemissao_label
                         )
-                        self.add_hidden_tag(
+                        html_utils.add_hidden_tag(
                             soup, "CODIGO_TRIBUTACAO_MUNICIPIO", item_lista_servico[0]["COD_TIBUTO_MUN_ISS"], dataemissao_label
                         )
-                        self.add_hidden_tag(
+                        html_utils.add_hidden_tag(
                             soup, "CODIGO_CNAE", item_lista_servico[0]["CNAE"], dataemissao_label
                         )
                         
